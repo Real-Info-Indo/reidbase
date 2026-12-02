@@ -14,6 +14,7 @@ interface Report {
   reportKey: string;
   thumbnail: string;
   subtitle: string;
+  summaryPath?: string;
 }
 
 const reports: Report[] = [
@@ -22,18 +23,21 @@ const reports: Report[] = [
     reportKey: "bali_q3_2026",
     thumbnail: "/reports/thumbnails/Bali_Q3_2026.jpg",
     subtitle: "Q3 2026 Market Report",
+    summaryPath: "/report-pages/q3-2026.html",
   },
   {
     name: "Bali H1 Report",
     reportKey: "bali_h1_2026",
     thumbnail: "/reports/thumbnails/Bali_H1_2026.jpg",
     subtitle: "H1 2026 Market Report",
+    summaryPath: "/report-pages/h1-2026.html",
   },
   {
     name: "Bali Q1 Report",
     reportKey: "bali_q1_2026",
     thumbnail: "/reports/thumbnails/Bali_Q1_2026.jpg",
     subtitle: "Q1 2026 Market Report",
+    summaryPath: "/report-pages/q1-2026.html",
   },
   {
     name: "Bali Annual Report",
@@ -146,6 +150,14 @@ export default function MarketReports() {
                   <p className="text-xs text-muted-foreground font-extralight">
                     {report.subtitle}
                   </p>
+                  {report.summaryPath && (
+                    <a
+                      href={report.summaryPath}
+                      className="mt-2 inline-block text-xs font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2"
+                    >
+                      Read summary
+                    </a>
+                  )}
                 </div>
                 <button
                   type="button"

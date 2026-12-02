@@ -31,7 +31,5 @@ Disallow: /callback
 Disallow: /login
 Disallow: /widget
 Disallow: /widget-minimal
-Disallow: /report-pages/
-Disallow: /questions/
 
 Sitemap: https://ai.realinfo.id/sitemap.xml

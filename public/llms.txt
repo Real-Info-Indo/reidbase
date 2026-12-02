@@ -10,9 +10,12 @@
 - [Property appraisal](https://ai.realinfo.id/appraisal-request): request a valuation for a villa or property.
 
 ## Report summaries
-- [Q3 2026 market report](https://ai.realinfo.id/campaign/q3-report)
-- [H1 2026 market report](https://ai.realinfo.id/campaign/h1-report)
-- [Q1 2026 market report](https://ai.realinfo.id/campaign/q1-report)
+- [Q3 2026 market report](https://ai.realinfo.id/report-pages/q3-2026.html): Bali sales, selling times, supply, occupancy, ADR and yield in the 12 months to September 2026.
+- [H1 2026 market report](https://ai.realinfo.id/report-pages/h1-2026.html): Bali sales mix, pricing, development supply and rental performance in the first half of 2026.
+- [Q1 2026 market report](https://ai.realinfo.id/report-pages/q1-2026.html): Bali sales, property sizes, development activity and rental competition in Q1 2026.
+
+## Common questions
+- [Bali property market questions](https://ai.realinfo.id/questions.html): sourced answers on sale prices, clearance, supply, occupancy, ADR, yield, leasehold and villa sizes, with the reporting period stated.
 
 ## About
 - Publisher: REID, https://www.realinfo.id

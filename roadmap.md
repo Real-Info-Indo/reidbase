@@ -7,3 +7,6 @@
 - [x] Add campaign engagement and acquisition metrics using recorded activity
 - [x] Explain email visitor attribution and verify campaign analytics changes with synthetic desktop/mobile responses and calculation tests
 - [x] Explain Wix Email Marketing attribution without treating recipient links as verified identity
+- [x] Publish the three written report summaries and Bali market questions page
+- [x] Link report summaries from Market reports and register all four pages for search and AI discovery
+- [x] Verify the new public pages, report links and mobile layouts

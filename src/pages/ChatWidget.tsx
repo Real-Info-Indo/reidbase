@@ -42,6 +42,7 @@ export default function ChatWidget() {
         boxSizing: "border-box",
       }}
     >
+      <h1 className="sr-only">Ask REID, Bali property market intelligence</h1>
       {/* Prompt bar */}
       <div
         style={{
@@ -70,6 +71,7 @@ export default function ChatWidget() {
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={handleKeyDown}
+            aria-label="Ask REID about the Bali property market"
             placeholder="Real data. Real answers"
             style={{
               flex: 1,

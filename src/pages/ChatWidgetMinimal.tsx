@@ -33,6 +33,7 @@ export default function ChatWidgetMinimal() {
         boxSizing: "border-box",
       }}
     >
+      <h1 className="sr-only">Ask REID, Bali property market intelligence</h1>
       <div
         style={{
           display: "flex",
@@ -57,6 +58,7 @@ export default function ChatWidgetMinimal() {
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={handleKeyDown}
+            aria-label="Ask REID about the Bali property market"
             placeholder="Real data. Real answers"
             style={{
               flex: 1,

@@ -1240,7 +1240,8 @@ export default function NewAnalysis() {
                  Hi {greetingName},
                </p>
              )}
-             <h1 className="text-2xl md:text-4xl font-extralight mb-8">What would you like to discover?</h1>
+             <h1 className="sr-only">REID: Bali property market intelligence and AI analyst</h1>
+             <h2 className="text-2xl md:text-4xl font-extralight mb-8">What would you like to discover?</h2>
             {folderContext && (
               <div className="mb-2 flex justify-start">
                 <span

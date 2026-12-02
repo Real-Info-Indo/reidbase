@@ -21,6 +21,7 @@ export type Database = {
           note: string | null
           wix_user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -49,6 +50,7 @@ export type Database = {
           wix_plan_names: string[]
           wix_user_id: string
         }
+        ComputedFields: never
         Insert: {
           affiliate_id: string
           attributed_at?: string
@@ -99,6 +101,7 @@ export type Database = {
           visitor_id: string | null
           wix_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           affiliate_id: string
           created_at?: string
@@ -148,6 +151,7 @@ export type Database = {
           updated_at: string
           wix_coupon_code: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           commission_rate?: number
@@ -185,6 +189,7 @@ export type Database = {
           session_id: string | null
           wix_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_name: string
@@ -220,7 +225,7 @@ export type Database = {
           currently_operational: string | null
           description: string | null
           ffe_budget: string | null
-          files: Json
+          files: NonNullable<Json>
           id: string
           internal_size: string | null
           land_size: string | null
@@ -241,6 +246,7 @@ export type Database = {
           year_built: string | null
           years_operating: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           average_daily_rate?: string | null
@@ -253,7 +259,7 @@ export type Database = {
           currently_operational?: string | null
           description?: string | null
           ffe_budget?: string | null
-          files?: Json
+          files?: NonNullable<Json>
           id?: string
           internal_size?: string | null
           land_size?: string | null
@@ -286,7 +292,7 @@ export type Database = {
           currently_operational?: string | null
           description?: string | null
           ffe_budget?: string | null
-          files?: Json
+          files?: NonNullable<Json>
           id?: string
           internal_size?: string | null
           land_size?: string | null
@@ -321,6 +327,7 @@ export type Database = {
           wix_user_id: string | null
           wix_user_name: string | null
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           conversation_id: string
@@ -360,6 +367,7 @@ export type Database = {
           wix_user_id: string | null
           wix_user_name: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           category?: string
@@ -401,7 +409,7 @@ export type Database = {
           id: string
           likes: number
           message_count: number
-          messages: Json
+          messages: NonNullable<Json>
           pinned: boolean
           search_mode: string | null
           summary: string | null
@@ -414,6 +422,7 @@ export type Database = {
           wix_user_id: string | null
           wix_user_name: string | null
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           copy_count?: number
@@ -424,7 +433,7 @@ export type Database = {
           id?: string
           likes?: number
           message_count?: number
-          messages?: Json
+          messages?: NonNullable<Json>
           pinned?: boolean
           search_mode?: string | null
           summary?: string | null
@@ -447,7 +456,7 @@ export type Database = {
           id?: string
           likes?: number
           message_count?: number
-          messages?: Json
+          messages?: NonNullable<Json>
           pinned?: boolean
           search_mode?: string | null
           summary?: string | null
@@ -470,6 +479,7 @@ export type Database = {
           updated_at: string
           wix_user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -491,19 +501,20 @@ export type Database = {
           computed_at: string
           filters_key: string
           module: string
-          payload: Json
+          payload: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           computed_at?: string
           filters_key: string
           module: string
-          payload: Json
+          payload: NonNullable<Json>
         }
         Update: {
           computed_at?: string
           filters_key?: string
           module?: string
-          payload?: Json
+          payload?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -531,6 +542,7 @@ export type Database = {
           uqid: number
           years: number | null
         }
+        ComputedFields: never
         Insert: {
           availability?: string | null
           bathrooms?: number | null
@@ -594,6 +606,7 @@ export type Database = {
           total_usd: number | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           beds?: number | null
           count?: number | null
@@ -634,6 +647,7 @@ export type Database = {
           user_tier: string | null
           wix_user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -658,7 +672,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          messages: Json
+          messages: NonNullable<Json>
           search_mode: string | null
           sharer_name: string | null
           sharer_tier: string | null
@@ -666,10 +680,11 @@ export type Database = {
           source_conversation_id: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
-          messages?: Json
+          messages?: NonNullable<Json>
           search_mode?: string | null
           sharer_name?: string | null
           sharer_tier?: string | null
@@ -680,7 +695,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           search_mode?: string | null
           sharer_name?: string | null
           sharer_tier?: string | null
@@ -701,6 +716,7 @@ export type Database = {
           wix_plan_names: string[] | null
           wix_user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string | null
@@ -740,6 +756,7 @@ export type Database = {
           updated_at: string
           wix_user_id: string
         }
+        ComputedFields: never
         Insert: {
           about?: string | null
           business?: string | null
@@ -782,6 +799,7 @@ export type Database = {
           session_id: string
           wix_user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -811,7 +829,7 @@ export type Database = {
         Args: { p_from: string; p_to: string }
         Returns: Json
       }
-      admin_user_aggregates: { Args: never; Returns: Json }
+      admin_user_aggregates: { Args: Record<PropertyKey, never>; Returns: Json }
       check_and_increment_free_prompt: {
         Args: { p_daily_limit?: number; p_wix_user_id: string }
         Returns: boolean
@@ -822,7 +840,10 @@ export type Database = {
         Args: { _conversation_id: string; _kind: string; _wix_user_id: string }
         Returns: number
       }
-      reid_dashboard_filter_options: { Args: never; Returns: Json }
+      reid_dashboard_filter_options: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       reid_dashboard_metrics: {
         Args: { p_filters?: Json; p_module: string }
         Returns: Json

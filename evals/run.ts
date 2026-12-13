@@ -76,6 +76,12 @@ const { values: args } = parseArgs({
     "no-grade": { type: "boolean", default: false },
     "grade-only": { type: "boolean", default: false },
     "dry-run": { type: "boolean", default: false },
+    // "live" calls the four chat-* functions; "v2" calls reid-chat-v2 for every mode.
+    target: { type: "string", default: "live" },
+    // Stop grading (and calling) before grader spend would pass this many US dollars.
+    budget: { type: "string" },
+    // A JSON file listing "QUESTION_ID|tier" pairs to run, instead of every pair in scope.
+    pairs: { type: "string" },
   },
 });
 
@@ -111,15 +117,22 @@ type Row = {
   latencyMs: number;
   reply: string;
   textChecks: CheckResult[];
+  target?: string;
+  promptVersion?: string;
+  replyId?: string;
+  replaced?: boolean;
   grade?: Grade;
+  gradeCostUsd?: number;
   gradeError?: string;
   at: string;
 };
 
 // ---------- the live call ----------
 
-async function askLive(q: Question, tier: Tier): Promise<{ status: number; reply: string; error?: string; latencyMs: number }> {
-  const fn = MODE_FUNCTION[q.mode];
+type Live = { status: number; reply: string; error?: string; latencyMs: number; promptVersion?: string; replyId?: string; replaced?: boolean };
+
+async function askLive(q: Question, tier: Tier): Promise<Live> {
+  const fn = args.target === "v2" ? "reid-chat-v2" : MODE_FUNCTION[q.mode];
   const token = env(TOKEN_VAR[tier]);
   const started = Date.now();
   const resp = await fetch(`${SUPABASE_URL}/functions/v1/${fn}`, {
@@ -135,6 +148,7 @@ async function askLive(q: Question, tier: Tier): Promise<{ status: number; reply
       messages: [{ role: "user", content: q.text }],
       tier,
       searchMode: q.mode,
+      mode: q.mode,
     }),
   });
   if (!resp.ok || !resp.body) {
@@ -147,6 +161,7 @@ async function askLive(q: Question, tier: Tier): Promise<{ status: number; reply
   let buf = "";
   let reply = "";
   let done = false;
+  const meta: Partial<Live> = {};
   while (!done) {
     const { value, done: end } = await reader.read();
     if (end) break;
@@ -160,12 +175,34 @@ async function askLive(q: Question, tier: Tier): Promise<{ status: number; reply
       const data = line.slice(6).trim();
       if (data === "[DONE]") { done = true; break; }
       try {
-        const delta = JSON.parse(data)?.choices?.[0]?.delta?.content;
+        const parsed = JSON.parse(data);
+        // reid-chat-v2 events (supabase/functions/_shared/reid-v4/sse.ts), handled as the app does.
+        const ev = parsed?.reid;
+        if (ev?.type === "meta") { meta.replyId = ev.reply_id; meta.promptVersion = ev.prompt_version; continue; }
+        if (ev?.type === "replace") { reply = String(ev.content ?? ""); meta.replaced = true; continue; }
+        if (ev?.type === "notice") { meta.error = `notice: ${ev.code}`; continue; }
+        const delta = parsed?.choices?.[0]?.delta?.content;
         if (delta) reply += delta;
       } catch { /* partial line, keep reading */ }
     }
   }
-  return { status: resp.status, reply, latencyMs: Date.now() - started };
+  return { status: resp.status, reply, latencyMs: Date.now() - started, ...meta };
+}
+
+// ---------- grader spend ----------
+// claude-opus-5-5 prices per million tokens: input $4, output $20 (thinking included),
+// cache read $0.20, cache write with the 1-hour TTL $8 (2x input).
+let spentUsd = 0;
+let gradesCosted = 0;
+let stopped = false;
+function costOf(u: Anthropic.Usage): number {
+  return ((u.input_tokens ?? 0) * 4 + (u.output_tokens ?? 0) * 20 + (u.cache_read_input_tokens ?? 0) * 0.2 + (u.cache_creation_input_tokens ?? 0) * 8) / 1e6;
+}
+/** True if one more round of grades (average cost so far, times the parallel calls) could pass the budget. */
+function overBudget(): boolean {
+  if (!args.budget) return false;
+  const avg = gradesCosted ? spentUsd / gradesCosted : 0.1;
+  return spentUsd + avg * Number(args.concurrency) > Number(args.budget);
 }
 
 // ---------- the grader ----------
@@ -216,7 +253,7 @@ const gradeSchema = {
 let client: Anthropic | null = null;
 let graderSystem: Anthropic.TextBlockParam[] | null = null;
 
-async function grade(q: Question, tier: Tier, reply: string): Promise<Grade> {
+async function grade(q: Question, tier: Tier, reply: string): Promise<{ grade: Grade; costUsd: number }> {
   // The key may live in evals/.env.local, which the SDK does not read by itself.
   // Without one, the SDK falls back to its own credential sources (env var, `ant auth login`).
   client ??= env("ANTHROPIC_API_KEY") ? new Anthropic({ apiKey: env("ANTHROPIC_API_KEY") }) : new Anthropic();
@@ -254,9 +291,12 @@ async function grade(q: Question, tier: Tier, reply: string): Promise<Grade> {
     messages: [{ role: "user", content: user }],
   } as Anthropic.MessageCreateParamsNonStreaming);
 
+  const costUsd = costOf(response.usage);
+  spentUsd += costUsd;
+  gradesCosted++;
   if (response.stop_reason === "refusal") throw new Error(`grader refused: ${JSON.stringify(response.stop_details)}`);
   const text = response.content.filter((b): b is Anthropic.TextBlock => b.type === "text").map((b) => b.text).join("");
-  return JSON.parse(text) as Grade;
+  return { grade: JSON.parse(text) as Grade, costUsd };
 }
 
 // ---------- run ----------
@@ -265,6 +305,10 @@ function loadQuestions(): Question[] {
   const all: Question[] = JSON.parse(fs.readFileSync(path.join(here, "questions.json"), "utf8")).questions;
   const only = args.only ? new Set(args.only.split(",").map((s) => s.trim())) : null;
   return all.filter((q) => !only || only.has(q.id));
+}
+
+function loadPairs(): Set<string> | null {
+  return args.pairs ? new Set(JSON.parse(fs.readFileSync(path.resolve(args.pairs), "utf8")) as string[]) : null;
 }
 
 async function pool<T>(items: T[], n: number, fn: (t: T) => Promise<void>) {
@@ -276,7 +320,9 @@ async function pool<T>(items: T[], n: number, fn: (t: T) => Promise<void>) {
 
 async function main() {
   const tierFilter = args.tiers ? new Set(args.tiers.split(",").map((s) => s.trim())) : null;
-  const jobs = loadQuestions().flatMap((q) => q.tiers.filter((t) => !tierFilter || tierFilter.has(t)).map((tier) => ({ q, tier })));
+  const pairs = loadPairs();
+  const jobs = loadQuestions().flatMap((q) => q.tiers.filter((t) => !tierFilter || tierFilter.has(t)).map((tier) => ({ q, tier })))
+    .filter(({ q, tier }) => !pairs || pairs.has(`${q.id}|${tier}`));
 
   const outDir = path.join(here, "baselines", args.label!);
   const resultsFile = path.join(outDir, "results.jsonl");
@@ -309,7 +355,12 @@ async function main() {
 
   let n = 0;
   await pool(todo, Number(args.concurrency), async ({ q, tier }) => {
-    let live: Awaited<ReturnType<typeof askLive>>;
+    if (stopped || (!args["no-grade"] && overBudget())) {
+      if (!stopped) console.log(`Stopping: grader spend $${spentUsd.toFixed(2)} is close to the $${args.budget} budget.`);
+      stopped = true;
+      return;
+    }
+    let live: Live;
     try {
       live = await askLive(q, tier);
     } catch (e) {
@@ -319,14 +370,15 @@ async function main() {
       id: q.id, tier, mode: q.mode, question: q.text,
       status: live.status, error: live.error, latencyMs: live.latencyMs,
       reply: live.reply, textChecks: live.reply ? runTextChecks(live.reply) : [],
+      target: args.target, promptVersion: live.promptVersion, replyId: live.replyId, replaced: live.replaced,
       at: new Date().toISOString(),
     };
     if (live.status === 200 && live.reply && !args["no-grade"]) {
-      try { row.grade = await grade(q, tier, live.reply); } catch (e) { row.gradeError = String(e); }
+      try { const g = await grade(q, tier, live.reply); row.grade = g.grade; row.gradeCostUsd = g.costUsd; } catch (e) { row.gradeError = String(e); }
     }
     fs.appendFileSync(resultsFile, JSON.stringify(row) + "\n");
     n++;
-    console.log(`[${n}/${todo.length}] ${q.id} ${tier} ${live.status}${live.error ? " " + live.error.slice(0, 80) : ""}${row.gradeError ? " (grade error)" : ""}`);
+    console.log(`[${n}/${todo.length}] ${q.id} ${tier} ${live.status}${live.error ? " " + live.error.slice(0, 80) : ""}${row.gradeError ? " (grade error)" : ""} spent $${spentUsd.toFixed(2)}`);
   });
 
   writeReport(outDir, resultsFile);
@@ -345,8 +397,9 @@ async function gradeExisting(outDir: string, resultsFile: string) {
   console.log(`${todo.length} collected replies to grade -> ${path.relative(repo, outDir)}`);
   let n = 0;
   await pool(todo, Number(args.concurrency), async (r) => {
+    if (stopped || overBudget()) { stopped = true; return; }
     const row: Row = { ...r, gradeError: undefined, at: new Date().toISOString() };
-    try { row.grade = await grade(byId.get(r.id)!, r.tier, r.reply); } catch (e) { row.gradeError = String(e); }
+    try { const g = await grade(byId.get(r.id)!, r.tier, r.reply); row.grade = g.grade; row.gradeCostUsd = g.costUsd; } catch (e) { row.gradeError = String(e); }
     fs.appendFileSync(resultsFile, JSON.stringify(row) + "\n");
     n++;
     console.log(`[${n}/${todo.length}] graded ${r.id} ${r.tier}${row.gradeError ? " (grade error)" : ""}`);
@@ -393,6 +446,10 @@ function writeReport(outDir: string, resultsFile: string) {
     label: path.basename(outDir),
     generatedAt: new Date().toISOString(),
     graderModel: GRADER_MODEL,
+    target: rows.find((r) => r.target)?.target ?? "live",
+    promptVersions: [...new Set(rows.map((r) => r.promptVersion).filter(Boolean))],
+    graderCostUsd: Number(rows.reduce((a, r) => a + (r.gradeCostUsd ?? 0), 0).toFixed(2)),
+    replacedReplies: rows.filter((r) => r.replaced).map((r) => `${r.id}|${r.tier}`),
     calls: rows.length,
     replies: ok.length,
     httpErrors: rows.filter((r) => r.status !== 200).map((r) => ({ id: r.id, tier: r.tier, status: r.status, error: r.error })),
@@ -405,7 +462,8 @@ function writeReport(outDir: string, resultsFile: string) {
   const order = ["A1", "A2", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9", ...GRADE_IDS, "EXPECT"];
   const md: string[] = [];
   md.push(`# REID AI eval: ${summary.label}`, "");
-  md.push(`Generated ${summary.generatedAt}. Live chat functions, production model. Grader: ${GRADER_MODEL}.`, "");
+  md.push(`Generated ${summary.generatedAt}. ${summary.target === "v2" ? `reid-chat-v2 (prompt version ${summary.promptVersions.join(", ") || "unknown"})` : "Live chat functions"}, production model. Grader: ${GRADER_MODEL}, about $${summary.graderCostUsd} (counted from this run's rows).`, "");
+  if (summary.replacedReplies.length) md.push(`- Replies regenerated after a tier leak (D1): ${summary.replacedReplies.join(", ")}`);
   md.push(`- Calls: ${rows.length}; replies received: ${ok.length}; HTTP errors: ${summary.httpErrors.length}; grading errors: ${summary.gradeErrors.length}`);
   md.push(`- Hard fails (${HARD_FAILS.join(", ")}): **${hard.length}** across ${new Set(hard.map((h) => h.r.id + h.r.tier)).size} replies`);
   md.push(`- Not measured in this run: C1 to C8 and D1 to D8 (no components or query rows exposed today). L4 is heuristic and logged, not blocking.`, "");

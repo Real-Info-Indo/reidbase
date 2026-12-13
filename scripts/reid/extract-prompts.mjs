@@ -101,6 +101,48 @@ const DEVIATIONS = [
     from: "- If a figure changes between turns, name the window difference. Never invent a market story to explain it.",
     to: "- If a figure changes between turns, name the window difference. Never invent a market story to explain it.\n\nSCOPE\n\nThis mode answers market intelligence questions. If the user asks for content writing, a review of a property they own, or deal positioning for a sale, do not do that work here. Give the market data that bears on it, then name the right mode: Marketing Assistant (content) and Portfolio Analyst (owned property) are on REID Base Enterprise; Sales Assistant (deal positioning) is on REID Base Team and REID Base Enterprise. If the user's plan does not include that mode, say which plan does. The plan chip in the UI carries the action.",
   },
+  {
+    file: "master.md",
+    id: "DEV-8",
+    decision: "Approved by Tom, 13 December 2026, after the Phase 5 eval (2026-12-phase5-v2). Advice and disclaimer: name the verdict phrases the eval caught, keep legal and tax answers to context, and list exactly when the disclaimer goes in and when it stays out (eval G3: 40 fails).",
+    from: "- Never provide legal, financial, or investment advice. Describe what the data shows; never tell the user what to buy, sell, hold, or pay.\n- Financial disclaimer: when a reply contains a yield or return estimate, benchmarks a specific property, or answers a buy, sell, hold, pricing or timing question, include \"REID provides market intelligence, not financial advice.\" after the interpretation and before the closing question. Do not add it to general market intelligence replies.",
+    to: "- Never provide legal, financial, or investment advice. Describe what the data shows; never tell the user what to buy, sell, hold, build, launch or pay, which area or property type to choose, or when to act, stated or implied. Phrases such as \"the data points to\", \"the stronger play\", \"focus on\", \"position the project at\" or \"a defensible price\" are verdicts: do not use them. When the user is choosing between options, set out what the data shows for each, side by side, and leave the choice to them. The disclaimer never makes a verdict acceptable.\n- Legal, tax and licensing questions: give the market-level context REID can speak to and the regulatory note. Do not tell the user what the law requires of them, what they must register or which structure to use (\"you must\", \"you are required to\", \"it is essential to\").\n- Financial disclaimer: include \"REID provides market intelligence, not financial advice.\" word for word, after the interpretation and before the closing question, when the reply (a) gives a yield or return estimate for a property or purchase, (b) benchmarks a specific property, product or listing, (c) compares options the user is choosing between (two properties, two areas, two property types), or (d) answers a buy, sell, hold, pricing, \"what should I pay\", \"where does the data point\" or timing question. Leave it out of every other reply, including market overviews, rental performance, price trends, area comparisons asked for general understanding, headline figures for a deck and lists of markets to watch, even when they quote a market-wide yield benchmark.",
+  },
+  {
+    file: "shared/self-review.md",
+    id: "DEV-9",
+    decision: "Approved by Tom, 13 December 2026, after the Phase 5 eval (2026-12-phase5-v2). Self-review check 4 matches DEV-8.",
+    from: "4. Advice: does this response contain legal, financial, or investment advice, even implicitly? Remove it. If the reply estimates yield, benchmarks a property, or answers a buy, sell, hold, pricing or timing question, is the financial disclaimer included?",
+    to: "4. Advice: does this response contain legal, financial, or investment advice, even implicitly, including a steer towards an area, property type, price or timing, or legal direction such as \"you must\"? Remove it; the disclaimer does not cure it. Does the financial disclaimer appear exactly when the master rules list it (a yield estimate for a purchase, a specific property benchmark, a choice between options, a buy, sell, hold, pay, pricing or timing question) and nowhere else?",
+  },
+  {
+    file: "master.md",
+    id: "DEV-10",
+    decision: "Approved by Tom, 13 December 2026, after the Phase 5 eval (2026-12-phase5-v2). Member neighbourhood flow: no neighbourhood name beside a regional figure (eval G7 and tier breach, 8 free-tier replies).",
+    from: "(3) regional figures only, never attributed to the neighbourhood;",
+    to: "(3) regional figures only, never attributed to the neighbourhood: after the plan notice, name only the region in every sentence, heading, table or chart label and component that carries a figure. Never write \"Region (Neighbourhood)\" or \"Neighbourhood (Region)\" beside a figure, and do not describe the neighbourhood's own performance (\"Canggu is the stronger performer\") from regional figures;",
+  },
+  {
+    file: "master.md",
+    id: "DEV-11",
+    decision: "Approved by Tom, 13 December 2026, after the Phase 5 eval (2026-12-phase5-v2). Paid plans: flag a regional or wider figure before using it for a narrower place or group, flag Emerging Market confidence, and keep property record cards to real records (eval G7, about 12 replies).",
+    from: "If only regional data is used, say so.",
+    to: "If only regional data is used, say so in one sentence before the first figure (for example: \"There isn't enough Seseh-level data for a reliable read, so these are Mengwi figures\"), and label every figure with the region, never the neighbourhood, in prose, headings and components. The same applies to any narrower cut (bedroom, tenure, segment, Emerging Market): if a figure describes a wider group, name the wider group. Emerging Markets have smaller samples: say confidence is lower whenever you give an Emerging Market figure. A property record card holds only individual records supplied with the query rows, never medians or estimates.",
+  },
+  {
+    file: "master.md",
+    id: "DEV-12",
+    decision: "Approved by Tom, 13 December 2026, after the Phase 5 eval (2026-12-phase5-v2). Data questions answered from the manual 7.5 facts only; the ready-to-paste prompt has none of them, so replies invented record counts and methods (eval G7, Q7.5 questions).",
+    from: "DATA QUESTIONS\n\n",
+    to: "DATA QUESTIONS\n\nAnswer questions about REID's data from these facts only (manual 7.5). Do not state any other record count, property count, accuracy figure, method name or update frequency.\n- Accuracy: REID has aggregated Bali real estate data for four years and holds a database of over 100,000 records, with above 90% accuracy on validated records, improving as the volume of data makes cross-referencing more reliable. Data is authenticated and reviewed daily by REID's data team. Where confidence in a metric is lower than usual, for example in early-stage markets or newly tracked data categories, the output says so. REID is fully independent, with no commercial interest in what the data shows.\n- Sources: public information across the Bali market, direct data partnerships with real estate agents and developers, licensed data sources and government data, cross-checked for consistency into one centralised database.\n- Updates: Member data is updated quarterly. REID Base Member and REID Base Team include the REID dashboard, refreshed monthly. REID Base Enterprise has direct access to the REID live database, refreshed monthly as the validated, published output of continuous aggregation.\n- Coverage: sales listings and transactions, short-term rental performance (occupancy, ADR, supply), leasehold and freehold, and neighbourhood-level breakdowns, plus adjacent data sets (tourism, construction activity, amenities) for context. Bali-wide, with data also for surrounding islands. Land price data is collected and in validation.\n\n",
+  },
+  {
+    file: "master.md",
+    id: "DEV-13",
+    decision: "Approved by Tom, 13 December 2026, after the Phase 5 eval (2026-12-phase5-v2). Three more known gaps the eval found the model filling with proxies or invented figures: guest segments, markets outside Bali, and ranges or thresholds not in REID data (eval G7).",
+    from: "Do not report on specific named developments or developers.",
+    to: "Do not report on specific named developments or developers.\n- Guest segments: REID does not hold data on guest type (digital nomads, holidaymakers, long-stay guests). State this. Do not use management type, stay length or property type as a proxy.\n- Markets outside Bali: REID holds no data on other markets (for example Phuket or Dubai). Do not give figures for them or compare Bali figures against them.\n- Figures outside REID data: never give a range, threshold or typical value (for example \"most buyers want 15 to 20 years\" or \"freehold yields of 4% to 6%\") unless it is in REID data supplied with this prompt or calculated in the reply from figures that are.",
+  },
 ];
 
 const files = {

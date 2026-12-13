@@ -62,9 +62,15 @@ function expectTransactionBeforeRental(block: string, label: string) {
   ).toBeLessThan(rIdx);
 }
 
-function extractEntry(source: string, header: string): string {
-  const start = source.indexOf(header);
-  expect(start, `entry prompt missing: ${header}`).toBeGreaterThan(-1);
+// Headings were written "ENTRY PROMPT — X"; when em dashes were removed from the prompts they
+// became "ENTRY PROMPT , X". Accept either separator so the ordering rules are still checked.
+const SEP = "\\s*[\u2014,:-]\\s*";
+
+function extractEntry(source: string, name: string): string {
+  const m = source.match(new RegExp(`ENTRY PROMPT${SEP}${name}`));
+  const start = m?.index ?? -1;
+  const header = m?.[0] ?? name;
+  expect(start, `entry prompt missing: ${name}`).toBeGreaterThan(-1);
   // Skip past the header line and the Trigger: line (which often quotes
   // the user's mixed-market question and would otherwise contaminate
   // ordering checks). The remainder is the response governance body.
@@ -76,8 +82,9 @@ function extractEntry(source: string, header: string): string {
 
 describe("Mixed market response ordering — governance file", () => {
   it("declares the response-ordering rule with transaction signals first", () => {
-    expect(GLOBAL_RULES).toMatch(/RESPONSE ORDERING — MIXED SALES AND RENTAL QUERIES/);
-    const block = GLOBAL_RULES.split("RESPONSE ORDERING — MIXED SALES AND RENTAL QUERIES")[1] ?? "";
+    const heading = new RegExp(`RESPONSE ORDERING${SEP}MIXED SALES AND RENTAL QUERIES`);
+    expect(GLOBAL_RULES).toMatch(heading);
+    const block = GLOBAL_RULES.split(heading)[1] ?? "";
     expectTransactionBeforeRental(block.slice(0, 1500), "RESPONSE_ORDERING_RULES");
   });
 
@@ -86,7 +93,7 @@ describe("Mixed market response ordering — governance file", () => {
     for (const t of triggers) {
       expect(GLOBAL_RULES.toLowerCase()).toContain(t.toLowerCase());
     }
-    expect(GLOBAL_RULES).toMatch(/Exception\s*[—-]\s*rental-led queries/i);
+    expect(GLOBAL_RULES).toMatch(new RegExp(`Exception${SEP}rental-led queries`, "i"));
   });
 
   it("includes a silent self-review check for mixed market ordering", () => {
@@ -96,24 +103,24 @@ describe("Mixed market response ordering — governance file", () => {
 
 describe("Mixed market response ordering — chat-data-analyst entry prompts", () => {
   it("Market Trends leads with transaction/pricing/supply before rental", () => {
-    const block = extractEntry(DATA_ANALYST, "ENTRY PROMPT — MARKET TRENDS");
+    const block = extractEntry(DATA_ANALYST, "MARKET TRENDS");
     expectTransactionBeforeRental(block, "data-analyst Market Trends");
   });
 
   it("Top Markets leads with transaction signals before rental signals", () => {
-    const block = extractEntry(DATA_ANALYST, "ENTRY PROMPT — TOP MARKETS");
+    const block = extractEntry(DATA_ANALYST, "TOP MARKETS");
     expectTransactionBeforeRental(block, "data-analyst Top Markets");
   });
 });
 
 describe("Mixed market response ordering — chat (multi-mode) entry prompts", () => {
   it("Market Trends leads with transaction/pricing/supply before rental", () => {
-    const block = extractEntry(CHAT, "ENTRY PROMPT — MARKET TRENDS");
+    const block = extractEntry(CHAT, "MARKET TRENDS");
     expectTransactionBeforeRental(block, "chat Market Trends");
   });
 
   it("Top Markets leads with transaction signals before rental signals", () => {
-    const block = extractEntry(CHAT, "ENTRY PROMPT — TOP MARKETS");
+    const block = extractEntry(CHAT, "TOP MARKETS");
     expectTransactionBeforeRental(block, "chat Top Markets");
   });
 });

@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { WixAuthProvider } from "@/contexts/WixAuthContext";
 import { TierProvider } from "@/contexts/TierContext";
@@ -28,6 +28,8 @@ import AdminAlerts from "./pages/AdminAlerts";
 import CampaignConversation from "./pages/CampaignConversation";
 import AdminAffiliates from "./pages/AdminAffiliates";
 import DashboardV2 from "./pages/DashboardV2";
+// Dev-only REID component gallery (REID AI v4, Phase 4). Not included in production builds.
+const ComponentGallery = import.meta.env.DEV ? lazy(() => import("./pages/dev/ComponentGallery")) : null;
 
 
 import { PageViewTracker } from "@/components/PageViewTracker";
@@ -84,6 +86,9 @@ const AppRoutes = () => {
         <Route path="/admin/alerts" element={<AdminAlerts />} />
         <Route path="/admin/affiliates" element={<AdminAffiliates />} />
 
+        {ComponentGallery && (
+          <Route path="/dev/components" element={<Suspense fallback={null}><ComponentGallery /></Suspense>} />
+        )}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>

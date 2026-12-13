@@ -24,6 +24,7 @@ import { trackFeature } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
 import { getCampaign } from "@/lib/campaigns";
 import { AssistantMarkdown } from "@/components/AssistantMarkdown";
+import { stripVisualBlocks } from "@/components/reid-visual/parse";
 import {
   ACCEPT_ATTRIBUTE,
   attachmentErrorMessage,
@@ -127,6 +128,7 @@ function stripMarkdown(text: string): string {
 /** Convert markdown to a readable plain-text form that preserves structure
  *  (headings as upper-case lines, list bullets, numbered lists, table pipes). */
 function markdownToReadablePlainText(md: string): string {
+  md = stripVisualBlocks(md);
   let out = md;
   // Headings -> blank line + UPPERCASE label
   out = out.replace(/^(#{1,6})\s+(.+)$/gm, (_, hashes, txt) => {
@@ -154,6 +156,7 @@ function markdownToReadablePlainText(md: string): string {
 
 /** Convert markdown to WhatsApp-flavoured text (WhatsApp supports *bold*, _italic_, ~strike~, ```mono```). */
 function markdownToWhatsApp(md: string): string {
+  md = stripVisualBlocks(md);
   let out = md;
   // Headings -> *bold* on own line
   out = out.replace(/^#{1,6}\s+(.+)$/gm, "*$1*");
@@ -246,6 +249,7 @@ function markdownToHtmlForClipboard(md: string): string {
 
 /** Copy markdown content as both rich HTML and plain text so paste targets keep formatting. */
 async function copyFormatted(md: string): Promise<void> {
+  md = stripVisualBlocks(md);
   const html = markdownToHtmlForClipboard(md);
   const plain = markdownToReadablePlainText(md);
   try {
@@ -264,6 +268,7 @@ async function copyFormatted(md: string): Promise<void> {
 /** Render markdown to a styled PDF by rasterising a hidden HTML node so headings, bold,
  *  lists and tables are preserved visually. */
 async function downloadResponseAsPdf(content: string, chatTitle?: string) {
+  content = stripVisualBlocks(content);
   const html = markdownToHtmlForClipboard(content);
   const container = document.createElement("div");
   container.style.cssText = [
@@ -327,6 +332,17 @@ const modeToFunction: Record<string, string> = {
   "portfolio-analyst": "chat-portfolio-analyst",
 };
 
+// REID AI v4 (Phase 4): one function for all four modes, with server-side checks. Off unless
+// VITE_REID_CHAT_V2 is "true"; switching it on is Tom's call at release (Phase 5).
+const USE_REID_CHAT_V2 = import.meta.env.VITE_REID_CHAT_V2 === "true";
+
+const MODE_LABELS: Record<string, string> = {
+  "data-analyst": "Data Analyst",
+  "sales-assistant": "Sales Assistant",
+  "marketing-assistant": "Marketing Assistant",
+  "portfolio-analyst": "Portfolio Analyst",
+};
+
 const PERSONALISATION_KEY = "reid-personalisation";
 
 type ChatErrorKind =
@@ -340,6 +356,7 @@ type ChatErrorKind =
   | "server_error"
   | "network"
   | "stream_interrupted"
+  | "not_on_plan"
   | "unknown";
 
 interface ChatError extends Error {
@@ -354,6 +371,7 @@ async function streamChat({
   searchMode,
   conversationId,
   onDelta,
+  onReplace,
   onDone
 }: {
   messages: Msg[];
@@ -362,6 +380,8 @@ async function streamChat({
   searchMode?: string;
   conversationId?: string;
   onDelta: (text: string) => void;
+  /** v2 only: the server replaced the reply (a tier check regenerated it). */
+  onReplace?: (text: string) => void;
   onDone: () => void;
 }) {
   // Load personalisation from localStorage, enriched with display_name from Wix session
@@ -397,7 +417,7 @@ async function streamChat({
     }
   } catch {}
 
-  const functionName = modeToFunction[searchMode ?? "data-analyst"] ?? "chat-data-analyst";
+  const functionName = USE_REID_CHAT_V2 ? "reid-chat-v2" : (modeToFunction[searchMode ?? "data-analyst"] ?? "chat-data-analyst");
   const chatUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${functionName}`;
 
   // Wix access token for server-side identity verification. Only send it as
@@ -420,7 +440,7 @@ async function streamChat({
         ...(wixAccessToken ? { Authorization: `Bearer ${wixAccessToken}` } : {}),
         apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
       },
-      body: JSON.stringify({ messages, tier, fileContents, searchMode, personalisation, wixUserId, conversationId })
+      body: JSON.stringify({ messages, tier, fileContents, searchMode, mode: searchMode ?? "data-analyst", personalisation, wixUserId, conversationId })
     });
   } catch (e) {
     const err = new Error("Network error. Please check your connection and try again.") as ChatError;
@@ -449,6 +469,12 @@ async function streamChat({
     } else if (resp.status === 400) {
       kind = "bad_request";
       errorMsg = attachmentErrorMessage(code, fallback);
+    } else if (resp.status === 403 && code === "mode_not_on_plan") {
+      kind = "not_on_plan";
+      const label = MODE_LABELS[String(errorData?.mode)] ?? "This mode";
+      errorMsg = errorData?.unlockedBy
+        ? `${label} is not on your current plan. It is available on ${errorData.unlockedBy}.`
+        : `${label} is not on your current plan.`;
     } else if (resp.status === 401 || resp.status === 403) {
       kind = "unauthorised";
       errorMsg = "Your session has expired. Please sign in again.";
@@ -467,6 +493,13 @@ async function streamChat({
   }
 
   if (!resp.body) throw new Error("No response body");
+
+  // v2 stream events (supabase/functions/_shared/reid-v4/sse.ts). The live functions never send them.
+  let interrupted = false;
+  const handleReidEvent = (ev: { type?: string; content?: string; code?: string }) => {
+    if (ev.type === "replace" && typeof ev.content === "string") onReplace?.(ev.content);
+    else if (ev.type === "notice" && ev.code === "stream_interrupted") interrupted = true;
+  };
 
   const reader = resp.body.getReader();
   const decoder = new TextDecoder();
@@ -490,6 +523,7 @@ async function streamChat({
         if (jsonStr === "[DONE]") {streamDone = true;break;}
         try {
           const parsed = JSON.parse(jsonStr);
+          if (parsed.reid) { handleReidEvent(parsed.reid); continue; }
           const content = parsed.choices?.[0]?.delta?.content as string | undefined;
           if (content) onDelta(content);
         } catch {
@@ -514,10 +548,17 @@ async function streamChat({
       if (jsonStr === "[DONE]") continue;
       try {
         const parsed = JSON.parse(jsonStr);
+        if (parsed.reid) { handleReidEvent(parsed.reid); continue; }
         const content = parsed.choices?.[0]?.delta?.content as string | undefined;
         if (content) onDelta(content);
       } catch {/* ignore */}
     }
+  }
+
+  if (interrupted) {
+    const err = new Error("The connection was interrupted before the answer finished.") as ChatError;
+    err.kind = "stream_interrupted";
+    throw err;
   }
 
   onDone();
@@ -968,6 +1009,7 @@ export default function NewAnalysis() {
         searchMode,
         conversationId: conversationId ?? undefined,
         onDelta: (chunk) => upsertAssistant(chunk),
+        onReplace: (text) => { assistantSoFar = ""; upsertAssistant(text); },
         onDone: () => {
           setIsLoading(false);
           trackFeature("chat_response_completed", {
@@ -999,6 +1041,8 @@ export default function NewAnalysis() {
             return "I couldn't build a valid data query for that request. Try rephrasing, or include a specific location and property type.";
           case "unauthorised":
             return "Your session has expired. Please sign in again to continue.";
+          case "not_on_plan":
+            return err.message;
           case "timeout":
             return "That request took too long to answer. Try a shorter prompt, or break a complex question into smaller ones.";
           case "server_error":
@@ -1396,7 +1440,12 @@ export default function NewAnalysis() {
                     </div>
                   ) : null}
                   {m.role === "assistant" ? (
-                    <AssistantMarkdown content={m.content} />
+                    <AssistantMarkdown
+                      content={m.content}
+                      tier={tier}
+                      streaming={isLoading && i === messages.length - 1}
+                      onFollowUp={(p) => { if (!isLoading) void send(p); }}
+                    />
                   ) : null}
                 </div>
                 {m.role === "assistant" && !isLoading && (

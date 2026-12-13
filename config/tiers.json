@@ -1,0 +1,49 @@
+{
+  "$comment": "Entitlements per tier, from manual v4.0 Section 4.5. Tier ids are the ones already stored in user_entitlements and resolved by resolveVerifiedTier. displayName is the only name the AI may use for a tier. Depth for reid_base, reid_base_pro and enterprise is a WORKING ASSUMPTION carried from v3.9 (manual 4.5 note, change log E1): confirmed is false until Tom confirms the split. Never use the word Freemium anywhere.",
+  "source": "manual-v4.0.md Section 4.5",
+  "tiers": {
+    "free": {
+      "displayName": "Member",
+      "displayNameLong": "Member (free)",
+      "paid": false,
+      "modes": ["data-analyst"],
+      "depth": { "geography": "region", "breakdowns": [], "propertyRecords": 0 },
+      "yieldInputs": "region",
+      "dashboard": false,
+      "nextPlan": "reid_base",
+      "confirmed": true
+    },
+    "reid_base": {
+      "displayName": "REID Base Member",
+      "paid": true,
+      "modes": ["data-analyst"],
+      "depth": { "geography": "location", "breakdowns": [], "propertyRecords": 0 },
+      "yieldInputs": "location",
+      "dashboard": true,
+      "nextPlan": "reid_base_pro",
+      "confirmed": false
+    },
+    "reid_base_pro": {
+      "displayName": "REID Base Team",
+      "paid": true,
+      "modes": ["data-analyst", "sales-assistant"],
+      "modeNotes": { "sales-assistant": "Team access to Sales Assistant, with database queries, decided by Tom on 11 December 2026 (change log B7, E3)." },
+      "depth": { "geography": "location", "breakdowns": ["bedroom", "tenure", "segment"], "propertyRecords": 0 },
+      "yieldInputs": "location_bedroom",
+      "dashboard": true,
+      "nextPlan": "enterprise",
+      "confirmed": false
+    },
+    "enterprise": {
+      "displayName": "REID Base Enterprise",
+      "paid": true,
+      "modes": ["data-analyst", "sales-assistant", "marketing-assistant", "portfolio-analyst"],
+      "depth": { "geography": "location", "breakdowns": ["bedroom", "tenure", "segment", "contract_type", "management_type", "period"], "propertyRecords": 5 },
+      "yieldInputs": "live_granular",
+      "dashboard": true,
+      "seats": 5,
+      "nextPlan": null,
+      "confirmed": false
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$comment": "Anchor figures the master prompt refers to ('the anchor figures supplied with this prompt'). Values copied from supabase/functions/_shared/rag-content.ts (Q3 2026 update). confirmed is false until Tom confirms the set is current (change log E4). Occupancy is a simple average of monthly rows; ADR is weighted by listing count (Tom, 11 December 2026).",
+  "source": "supabase/functions/_shared/rag-content.ts (occupancy, ADR, median); chat-data-analyst/index.ts yield estimator block (yields)",
+  "confirmed": false,
+  "window": {
+    "label": "12 months to September 2026",
+    "start": "2025-10",
+    "end": "2026-09"
+  },
+  "figures": [
+    {
+      "id": "occupancy",
+      "label": "Bali-wide average occupancy",
+      "value": 52.4,
+      "unit": "pct",
+      "change": 2.8,
+      "changeUnit": "pp",
+      "method": "simple average of monthly rows"
+    },
+    {
+      "id": "adr",
+      "label": "Bali-wide average daily rate",
+      "value": 151,
+      "unit": "USD",
+      "change": -24,
+      "changeUnit": "pct",
+      "method": "weighted by listing count"
+    },
+    {
+      "id": "median_leasehold",
+      "label": "Bali-wide leasehold median price",
+      "value": 300000,
+      "unit": "USD"
+    },
+    {
+      "id": "gross_yield",
+      "label": "Bali-wide gross yield",
+      "value": 9.6,
+      "unit": "pct",
+      "method": "derived: ADR x 365 x occupancy / leasehold median (151 x 365 x 0.524 / 300,000 = 9.6%); stated in chat-data-analyst yield estimator block"
+    },
+    {
+      "id": "net_yield",
+      "label": "Bali-wide net yield",
+      "value": 4.8,
+      "unit": "pct",
+      "method": "gross yield x 50% (REID standard opex assumption)"
+    }
+  ]
+}

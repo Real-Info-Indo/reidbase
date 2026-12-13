@@ -6,18 +6,22 @@
 //    held until they close, then checked whole. On a D1 prose leak the stream stops and the caller
 //    regenerates the reply.
 //  - checkFinishedReply: the same checks on a complete reply (regeneration, eval harness, tests).
+// After the Phase 5 eval (approved by Tom, 13 December 2026): A3 (legal or tax direction, named
+// verdicts) stops the stream like a D1 leak; A4 places the financial disclaimer as the server
+// decided; Member replies have "Region (Neighbourhood)" labels beside figures reduced to the region.
 // Every live check is reported once per reply, pass or not, for the check log.
 
 import { applyProseFixes } from "./fixes.ts";
+import { applyDisclaimer, checkSentenceA3, DISCLAIMER, isDisclaimerSentence } from "./advice.ts";
 import { runTextChecks } from "./text.ts";
 import { type Block, type ComponentEvent, checkBlock, ComponentLimiter, serialiseBlock } from "./components.ts";
 import {
   type DataContext, type DataEvent, checkBlockD1, checkBlockD2, checkBlockD6, checkBlockD8, checkD3, checkD5, checkD7,
-  checkSentenceD1, knownNumbers, truncateRecords,
+  checkSentenceD1, fixRegionLabels, knownNumbers, truncateRecords,
 } from "./data.ts";
 
 export const LIVE_CHECK_IDS = [
-  "A1", "A2", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8",
+  "A1", "A2", "A3", "A4", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8",
   "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8",
   "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9",
 ] as const;
@@ -34,8 +38,8 @@ export interface CheckRecord {
   blockType?: string;
 }
 
-/** Severity per the brief: D1, D2 and L9 are logged high; everything else low. */
-const HIGH = new Set<string>(["D1", "D2", "L9"]);
+/** Severity per the brief: D1, D2 and L9 are logged high; everything else low. A3 (advice) is high too. */
+const HIGH = new Set<string>(["D1", "D2", "L9", "A3"]);
 /** Checks that only apply when the reply has components. */
 const COMPONENT_CHECKS = new Set<string>(["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "D2", "D4", "D6", "D7", "D8"]);
 
@@ -99,6 +103,33 @@ function processBlock(b: Block, ctx: DataContext, limiter: ComponentLimiter, rec
   return blk;
 }
 
+/** Checks that stop a reply and regenerate it once. */
+export type StopCheck = "D1" | "A3";
+
+interface SentenceResult {
+  text: string;
+  stop?: { id: StopCheck; findings: string[] };
+  ambiguousD1?: string[];
+  regionFixes: string[];
+  disclaimerRemoved?: string;
+}
+
+/** The per-sentence prose checks, in order: disclaimer (A4), Member region labels, D1, A3. */
+function checkSentence(s: string, ctx: DataContext): SentenceResult {
+  const regionFixes: string[] = [];
+  if (ctx.disclaimer && isDisclaimerSentence(s)) return { text: "", regionFixes, disclaimerRemoved: s.trim() };
+  let text = s;
+  if (ctx.tier === "free") {
+    const r = fixRegionLabels(text);
+    if (r.changes.length) { text = r.text; regionFixes.push(...r.changes); }
+  }
+  const d1 = checkSentenceD1(text, ctx.tier);
+  if (d1.leak) return { text, stop: { id: "D1", findings: d1.findings }, regionFixes };
+  const a3 = checkSentenceA3(text);
+  if (a3.length) return { text, stop: { id: "A3", findings: a3 }, regionFixes };
+  return { text, ambiguousD1: d1.ambiguous ? d1.findings : undefined, regionFixes };
+}
+
 function parseBlock(lang: string, body: string): Block {
   let data: Record<string, unknown> | null = null;
   try { const p = JSON.parse(body.trim()); data = p && typeof p === "object" && !Array.isArray(p) ? p : null; } catch { /* null */ }
@@ -108,9 +139,11 @@ function parseBlock(lang: string, body: string): Block {
 export interface FinishedResult {
   text: string;
   records: CheckRecord[];
-  /** True if a prose sentence still leaks tier-gated data (D1). */
+  /** True if a prose sentence still leaks tier-gated data (D1) or gives advice (A3). */
   leak: boolean;
   leakFindings: string[];
+  /** Which check found the first leak, if any. */
+  stopCheck?: StopCheck;
 }
 
 /**
@@ -124,7 +157,9 @@ export function checkFinishedReply(reply: string, ctx: DataContext, opts: { stri
   const kept: Block[] = [];
   let hadBlocks = false;
   let leak = false;
+  let stopCheck: StopCheck | undefined;
   const leakFindings: string[] = [];
+  const stops: Record<StopCheck, string[]> = { D1: [], A3: [] };
   const parts = reply.split(/(```(?:reid-visual|chart)[ \t]*\n[\s\S]*?\n?```)/g);
   const out: string[] = [];
   const fixes: Record<string, string[]> = {};
@@ -142,10 +177,15 @@ export function checkFinishedReply(reply: string, ctx: DataContext, opts: { stri
       if (line === "\n" || !line.trim()) return line;
       const sentences = line.match(/(?:[^.!?]|[.!?]+(?!["')\]]*(?:\s|$)))+(?:[.!?]+["')\]]*)?\s*|[.!?]+\s*/g) ?? [line];
       return sentences.map((s) => {
-        const d1 = checkSentenceD1(s, ctx.tier);
-        if (d1.leak) { leak = true; leakFindings.push(...d1.findings); if (opts.stripLeaks) return ""; }
-        else if (d1.ambiguous) rec.add("D1", "fail", d1.findings);
-        const f = applyProseFixes(s);
+        const c = checkSentence(s, ctx);
+        if (c.regionFixes.length) rec.add("D1", "fixed", c.regionFixes);
+        if (c.disclaimerRemoved !== undefined) return "";
+        if (c.stop) {
+          leak = true; stopCheck ??= c.stop.id;
+          leakFindings.push(...c.stop.findings); stops[c.stop.id].push(...c.stop.findings);
+          if (opts.stripLeaks) return "";
+        } else if (c.ambiguousD1) rec.add("D1", "fail", c.ambiguousD1);
+        const f = applyProseFixes(c.text);
         for (const a of f.applied) (fixes[a.id] ??= []).push(...a.changes);
         return f.text;
       }).join("");
@@ -153,10 +193,15 @@ export function checkFinishedReply(reply: string, ctx: DataContext, opts: { stri
     out.push(kept_lines.join(""));
   }
   for (const [id, changes] of Object.entries(fixes)) rec.add(id, "fixed", changes);
-  const text = out.join("").replace(/\n{3,}/g, "\n\n").trim();
-  if (leak) rec.add("D1", opts.stripLeaks ? "fixed" : "fail", leakFindings);
+  let text = out.join("").replace(/\n{3,}/g, "\n\n").trim();
+  for (const id of ["D1", "A3"] as const) if (stops[id].length) rec.add(id, opts.stripLeaks ? "fixed" : "fail", stops[id]);
+  if (ctx.disclaimer) {
+    const d = applyDisclaimer(text, ctx.disclaimer);
+    text = d.text;
+    if (d.changes.length) rec.add("A4", "fixed", d.changes);
+  }
   detectOnly(rec, text, ctx, kept, known);
-  return { text, records: rec.records(hadBlocks), leak: leak && !opts.stripLeaks, leakFindings };
+  return { text, records: rec.records(hadBlocks), leak: leak && !opts.stripLeaks, leakFindings, stopCheck };
 }
 
 /**
@@ -174,8 +219,13 @@ export class StreamChecker {
   private readonly kept: Block[] = [];
   private readonly fixes: Record<string, string[]> = {};
   private hadBlocks = false;
+  /** A closing question held back so the disclaimer can go before it (A4, when required). */
+  private held = "";
+  private readonly a4: string[] = [];
   leaked = false;
   leakFindings: string[] = [];
+  /** Which check stopped the stream: D1 (tier leak) or A3 (advice). */
+  stopCheck: StopCheck | null = null;
 
   private readonly ctx: DataContext;
   private readonly emit: (text: string) => void;
@@ -194,28 +244,76 @@ export class StreamChecker {
 
   /** Call when the model stream ends. Returns the records for the check log. */
   end(): { text: string; records: CheckRecord[] } {
-    if (!this.leaked) this.drain(true);
+    if (!this.leaked) {
+      this.drain(true);
+      if (this.ctx.disclaimer === "required") {
+        const before = this.emitted;
+        const sep = !before ? "" : /\n\n$/.test(before) ? "" : /\n$/.test(before) ? "\n" : "\n\n";
+        if (this.held) { this.emitRaw(`${sep}${DISCLAIMER}\n\n`); this.a4.push("added before the closing question"); }
+        else { this.emitRaw(`${sep}${DISCLAIMER}`); this.a4.push("added at the end"); }
+      }
+      this.flushHeld();
+    }
     for (const [id, changes] of Object.entries(this.fixes)) this.rec.add(id, "fixed", changes);
-    if (this.leaked) this.rec.add("D1", "regenerated", this.leakFindings);
+    if (this.a4.length) this.rec.add("A4", "fixed", this.a4);
+    if (this.leaked && this.stopCheck) this.rec.add(this.stopCheck, "regenerated", this.leakFindings);
     detectOnly(this.rec, this.emitted, this.ctx, this.kept, this.known);
     return { text: this.emitted, records: this.rec.records(this.hadBlocks) };
   }
 
-  private out(text: string) {
+  private emitRaw(text: string) {
     if (!text) return;
     this.emitted += text;
     this.emit(text);
   }
 
-  /** D1 then the mechanical fixes on each sentence, then send. Returns false if a sentence leaked. */
+  private flushHeld() {
+    const h = this.held;
+    this.held = "";
+    this.emitRaw(h);
+  }
+
+  /** Blocks and passthrough text: anything held goes first. */
+  private out(text: string) {
+    if (!text) return;
+    this.flushHeld();
+    this.emitRaw(text);
+  }
+
+  /** Prose: when the disclaimer is required, a question is held until something else follows it. */
+  private outProse(text: string) {
+    if (!text) return;
+    // A run of blank lines never goes past one empty line, however the chunks fell.
+    if (!text.trim() && text.includes("\n")) {
+      const pending = this.emitted + this.held;
+      const have = pending.match(/\n*$/)?.[0].length ?? 0;
+      const allowed = Math.min((text.match(/\n/g) ?? []).length, Math.max(0, 2 - have));
+      text = pending ? "\n".repeat(allowed) : text;
+      if (!text) return;
+    }
+    if (this.ctx.disclaimer !== "required") return this.emitRaw(text);
+    if (this.held && !text.trim()) { this.held += text; return; }
+    this.flushHeld();
+    if (/\?["')\]]*\s*$/.test(text)) { this.held = text; return; }
+    this.emitRaw(text);
+  }
+
+  /** The sentence checks then the mechanical fixes on each sentence, then send. Returns false if the stream must stop. */
   private sendSentences(sentences: string[]): boolean {
     for (const s of sentences) {
-      const d1 = checkSentenceD1(s, this.ctx.tier);
-      if (d1.leak) { this.leaked = true; this.leakFindings.push(...d1.findings); return false; }
-      if (d1.ambiguous) this.rec.add("D1", "fail", d1.findings);
-      const f = applyProseFixes(s);
+      const c = checkSentence(s, this.ctx);
+      if (c.regionFixes.length) this.rec.add("D1", "fixed", c.regionFixes);
+      if (c.disclaimerRemoved !== undefined) {
+        this.a4.push(`removed: ${c.disclaimerRemoved}`);
+        // Keep the paragraph break the removed sentence carried (outProse caps blank lines).
+        this.outProse(s.match(/\n+$/)?.[0] ?? "");
+        continue;
+      }
+      if (c.stop) { this.leaked = true; this.stopCheck = c.stop.id; this.leakFindings.push(...c.stop.findings); return false; }
+      if (c.ambiguousD1) this.rec.add("D1", "fail", c.ambiguousD1);
+      const f = applyProseFixes(c.text);
       for (const a of f.applied) (this.fixes[a.id] ??= []).push(...a.changes);
-      this.out(f.text);
+      this.outProse(f.text);
     }
     return true;
   }

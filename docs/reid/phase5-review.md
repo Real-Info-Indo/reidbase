@@ -1,0 +1,41 @@
+# Phase 5 review: eval and fixes
+
+Managed in code. Do not edit through Lovable.
+
+## Eval results
+
+| Run | Replies graded | Replies with a hard fail (D1, D2, G3, G7, L9) |
+| --- | --- | --- |
+| `2026-12-baseline` (live chat functions) | 125 selected pairs | 89 |
+| `2026-12-phase5-v2` (reid-chat-v2, prompt 99eeba215637) | 125 | 59 |
+| `2026-12-phase5-v2-fixes` (prompt e71f939f82fe, DEV-8 to DEV-13) | the 59 failing pairs | 37 (no new fails) |
+
+The comparisons are in `evals/baselines/<run>/comparison.md`. Grader spend: about $15.70 in total.
+
+## Prompt fixes (approved by Tom, 13 December 2026)
+
+DEV-8 to DEV-13 in `scripts/reid/extract-prompts.mjs`: advice and disclaimer rules, no neighbourhood names on regional figures, flagged proxies and Emerging Market confidence, data questions answered from manual 7.5, three more known gaps.
+
+## Code-level fixes (approved by Tom, 13 December 2026)
+
+What still failed after the prompt fixes, and the code change proposed for each:
+
+| Still failing | Proposed change | Where |
+| --- | --- | --- |
+| Disclaimer missing where required, or present where it should not be (about 5 replies) | **A4.** A short classifier call, run alongside the rest of the preparation, decides per message whether the reply needs the disclaimer. The model is told the decision, its own disclaimer sentences are removed, and the disclaimer is placed once, before the closing question, only when required. A shared listing always counts as required (DEV-3). If the classifier fails, the model's own judgement stands. | `checks/advice.ts`, `checks/run.ts`, `reid-chat-v2/index.ts` |
+| Legal and tax directions ("you must register", tax rates) and named verdicts ("the data points to North Badung", "the stronger play", "position the project at") (most of about 22 G3 fails) | **A3.** A sentence that gives one stops the stream, like a D1 tier leak. The reply is regenerated once with the finding stated; anything still present is removed. Kept narrow, so ordinary market sentences pass. | `checks/advice.ts`, `checks/run.ts` |
+| Member replies labelling regional figures "North Badung (Canggu)" (3 replies) | A mechanical fix, logged under D1: in a Member sentence with a figure, "Region (Neighbourhood)" and "Neighbourhood (Region)" become the region name. Form only: the figure is already regional. | `checks/data.ts` (`fixRegionLabels`) |
+
+Not covered by code: verdicts worded in other ways ("a better hedge", "the value lies in"), unflagged regional figures on paid plans, and bedroom shares given to REID Base Member. These need few-shot examples (manual 4.12) or a tighter paid-depth check once Tom confirms the paid split.
+
+### Things to decide
+
+1. A3 and A4 are new live checks. `rules/response-rules.json` is generated word for word from the Response Make-up Brief (37 checks), so it is unchanged; if approved, the brief gains A3 and A4.
+2. The A4 classifier is one more model call per message through the Lovable gateway. It runs in parallel with the other preparation; on Member (free) replies, which have no database classifier, it may add up to about a second before the reply starts.
+3. An A3 stop shows the user a reply that restarts, as a D1 stop already does.
+
+### Checks run
+
+- New tests: `src/test/reid-v4-advice-checks.test.ts` (A3, A4 including chunk-size independence, Member region labels).
+- Full suite: 257 pass; the 2 AppraisalRequest failures were there before this work.
+- `reid-chat-v2` type-checks clean.

@@ -5,6 +5,7 @@
 // D3 is heuristic and only logs. Paid-tier depth breaches log only until Tom confirms the split
 // (config/checks.json paidDepthEnforced; config/tiers.json confirmed).
 
+import type { DisclaimerDecision } from "./advice.ts";
 import { PROMPT_DATA } from "../prompts.generated.ts";
 import type { Block } from "./components.ts";
 import { stripFencedBlocks } from "./text.ts";
@@ -22,6 +23,8 @@ export interface DataContext {
   rows?: Array<Record<string, unknown>>;
   /** Every other text the model was given figures in: RAG content, fresh market context, scraped listing, attachments. */
   sourceText: string;
+  /** The server's decision on the financial disclaimer (A4). Unset: the model's own judgement stands. */
+  disclaimer?: DisclaimerDecision;
 }
 
 export interface DataEvent {
@@ -41,6 +44,28 @@ const NEIGHBOURHOOD_NAMES = LOCATIONS
   .sort((a, b) => b.length - a.length);
 const NEIGHBOURHOOD_RE = new RegExp(`\\b(${NEIGHBOURHOOD_NAMES.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]")).join("|")})\\b`, "i");
 const REGION_RE = new RegExp(`\\b(${[...REGIONS].join("|")}|bali-wide|island-wide|across bali)\\b`, "i");
+
+// ---- D1 fix for Member (free): "North Badung (Canggu)" or "Canggu (North Badung)" beside a regional figure ----
+// Approved by Tom, 13 December 2026, after the Phase 5 eval. For a Member every figure is regional, so a
+// neighbourhood name in brackets next to the region (or the region in brackets after a neighbourhood)
+// is reduced to the region name. Form only: the figure already describes the region.
+const escName = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]");
+const REGION_NAMES = [...new Set(LOCATIONS.map((l) => l.region).filter((r) => !["other", "non bali"].includes(r.toLowerCase())))]
+  .sort((a, b) => b.length - a.length);
+const HOOD_LIST = `(?:${NEIGHBOURHOOD_NAMES.map(escName).join("|")})(?:\\s*(?:,|and|&|/)\\s*(?:${NEIGHBOURHOOD_NAMES.map(escName).join("|")}))*`;
+const REGION_ALT = REGION_NAMES.map(escName).join("|");
+const REGION_THEN_HOODS = new RegExp(`\\b(${REGION_ALT})\\s*\\(\\s*(?:incl(?:uding|\\.)?\\s+|e\\.g\\.\\s+)?${HOOD_LIST}\\s*\\)`, "gi");
+const HOODS_THEN_REGION = new RegExp(`\\b${HOOD_LIST}\\s*\\(\\s*(${REGION_ALT})\\s*\\)`, "gi");
+
+/** Member only, sentences with figures: reduce bracketed region and neighbourhood pairs to the region. */
+export function fixRegionLabels(sentence: string): { text: string; changes: string[] } {
+  const changes: string[] = [];
+  if (!figuresIn(sentence).length) return { text: sentence, changes };
+  const text = sentence
+    .replace(REGION_THEN_HOODS, (m, region) => { changes.push(`${m} -> ${region}`); return region; })
+    .replace(HOODS_THEN_REGION, (m, region) => { changes.push(`${m} -> ${region}`); return region; });
+  return { text, changes };
+}
 
 /**
  * A figure that is data, not a year, a bedroom count, "12 months" or a list number.

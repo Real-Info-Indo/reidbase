@@ -6,7 +6,10 @@
 // - Tier and mode access are enforced here, on the server, from config/tiers.json (check D1).
 // - Every reply passes the live checks sentence by sentence before it reaches the browser
 //   (checks/run.ts). A tier leak in prose stops the stream; the reply is regenerated once and
-//   sent as a "replace" event, with any leak still present stripped.
+//   sent as a "replace" event, with any leak still present stripped. Legal or tax directions and
+//   named verdicts (A3) are handled the same way.
+// - The server decides whether the reply needs the financial disclaimer (A4) and the checks place
+//   it. A3, A4 and the Member region-label fix: approved by Tom, 13 December 2026.
 // - Results go to public.reid_response_checks (pending migration) or the function log.
 //
 // Not used by the app until the front-end flag exists (Phase 4/5). The four chat-* functions
@@ -31,10 +34,13 @@ import { assemblePrompt, type Mode, type TierId } from "../_shared/reid-v4/assem
 import { PROMPT_DATA, PROMPT_VERSION } from "../_shared/reid-v4/prompts.generated.ts";
 import { checkFinishedReply, type CheckRecord, StreamChecker } from "../_shared/reid-v4/checks/run.ts";
 import type { DataContext } from "../_shared/reid-v4/checks/data.ts";
+import {
+  a3RegenerationNote, DISCLAIMER_CLASSIFIER, type DisclaimerDecision, disclaimerInstruction, parseDisclaimerDecision,
+} from "../_shared/reid-v4/checks/advice.ts";
 import { DONE, readDeltas, reidEvent, textChunk } from "../_shared/reid-v4/sse.ts";
 import { type ReplyMeta, writeCheckLog } from "../_shared/reid-v4/log.ts";
 
-const FUNCTION_VERSION = "reid-chat-v2";
+const FUNCTION_VERSION = "reid-chat-v2.2"; // .2: A3, A4 and the Member region-label fix
 const AI_MODEL = "google/gemini-3-flash-preview";
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODES: Mode[] = ["data-analyst", "sales-assistant", "marketing-assistant", "portfolio-analyst"];
@@ -61,6 +67,18 @@ function gatewayError(status: number): Response | null {
   if (status === 429) return json(429, { error: "Rate limit exceeded." });
   if (status === 402) return json(402, { error: "AI credits exhausted." });
   return null;
+}
+
+/** A4: ask the model whether this reply needs the financial disclaimer. Undefined if unclear or failed. */
+async function decideDisclaimer(apiKey: string, latest: string, earlier: string[]): Promise<DisclaimerDecision | undefined> {
+  try {
+    const content = (earlier.length ? `Earlier messages:\n${earlier.map((e) => `- ${e}`).join("\n")}\n\n` : "") + `Latest message:\n${latest}`;
+    const r = await callModel(apiKey, [{ role: "system", content: DISCLAIMER_CLASSIFIER }, { role: "user", content }], false);
+    if (!r.ok) return undefined;
+    return parseDisclaimerDecision((await r.json()).choices?.[0]?.message?.content);
+  } catch {
+    return undefined;
+  }
 }
 
 async function callModel(apiKey: string, messages: unknown[], stream: boolean): Promise<Response> {
@@ -143,6 +161,11 @@ serve(async (req) => {
     const scrapedSuffix = scraped ? `\n\n[WEBSITE CONTENT FROM LINKS - Use this information to compare against REID market data]\n${scraped}` : "";
     const userMessage = typedPrompt + scrapedSuffix;
     const history = messages.slice(0, -1);
+    // A4: decided alongside the rest of the preparation. A shared listing is always a property benchmark (DEV-3).
+    const earlierUser = history.filter((m: { role: string }) => m.role === "user").slice(-2).map((m: { content: string }) => String(m.content ?? "").slice(0, 500));
+    const disclaimerPromise: Promise<DisclaimerDecision | undefined> = scraped
+      ? Promise.resolve("required" as const)
+      : decideDisclaimer(apiKey, typedPrompt, earlierUser);
     const lastWithExtras = { role: "user", content: `${typedPrompt}${scrapedSuffix}${attachmentBlock}` };
 
     const fresh = mode === "data-analyst" ? await buildFreshMarketContext(supabase, userMessage, tier) : { intent: "none", block: "" };
@@ -186,7 +209,8 @@ serve(async (req) => {
       if (stats) marketText += `\n\nLIVE DATABASE CONTEXT:\nLive Database Overview: ${JSON.stringify(stats)}`;
     }
 
-    const system = [assemblePrompt({ mode, tier, dataPath, components: "full" }).text, runtime, marketText].filter((x) => x && x.trim()).join("\n\n");
+    const disclaimer = await disclaimerPromise;
+    const system = [assemblePrompt({ mode, tier, dataPath, components: "full" }).text, disclaimer ? disclaimerInstruction(disclaimer) : "", runtime, marketText].filter((x) => x && x.trim()).join("\n\n");
     const finalUser = dataPath === "sql"
       ? { role: "user", content: `${userMessage}\n\n[SQL query executed]:\n${sql}\n\n[REID VERIFIED DATA -- source: live REID database query. All figures in your response must be drawn from this block only]:\n${JSON.stringify(rows, null, 2)}${attachmentBlock}` }
       : lastWithExtras;
@@ -205,6 +229,7 @@ serve(async (req) => {
       previousReplies: history.filter((m: { role: string }) => m.role === "assistant").map((m: { content: string }) => String(m.content ?? "")),
       rows,
       sourceText: `${marketText}\n${scraped}\n${attachmentBlock}`,
+      disclaimer,
     };
     const meta: ReplyMeta = {
       replyId: crypto.randomUUID(), conversationId, functionVersion: FUNCTION_VERSION, promptVersion: PROMPT_VERSION, mode, tier, dataPath,
@@ -212,7 +237,7 @@ serve(async (req) => {
 
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
-        controller.enqueue(reidEvent({ type: "meta", reply_id: meta.replyId, prompt_version: PROMPT_VERSION }));
+        controller.enqueue(reidEvent({ type: "meta", reply_id: meta.replyId, prompt_version: PROMPT_VERSION, function_version: FUNCTION_VERSION }));
         const checker = new StreamChecker(ctx, (text) => controller.enqueue(textChunk(text)));
         let records: CheckRecord[];
         try {
@@ -224,17 +249,20 @@ serve(async (req) => {
           records = streamed.records;
 
           if (checker.leaked) {
-            // D1: regenerate once with the finding stated, then strip anything still leaking.
+            // D1 or A3: regenerate once with the finding stated, then strip anything still leaking.
+            const stopId = checker.stopCheck ?? "D1";
             const note = {
               role: "system",
-              content: `Your previous draft gave figures this user's plan does not include (${checker.leakFindings.join("; ")}). ` +
-                `The user is on ${tierCfg.displayName}. Rewrite the reply following the TIER ACCESS rules exactly: give only the figures this plan includes, with the plan notice where needed.`,
+              content: stopId === "A3"
+                ? a3RegenerationNote(checker.leakFindings)
+                : `Your previous draft gave figures this user's plan does not include (${checker.leakFindings.join("; ")}). ` +
+                  `The user is on ${tierCfg.displayName}. Rewrite the reply following the TIER ACCESS rules exactly: give only the figures this plan includes, with the plan notice where needed.`,
             };
             const regen = await callModel(apiKey, [...modelMessages, note], false);
             const regenText = regen.ok ? String((await regen.json()).choices?.[0]?.message?.content ?? "") : "";
             const checked = checkFinishedReply(regenText, ctx, { stripLeaks: true });
-            records = checked.records.filter((r) => r.checkId !== "D1" || r.outcome !== "pass")
-              .concat([{ checkId: "D1", outcome: "regenerated", severity: "high", findings: checker.leakFindings }]);
+            records = checked.records.filter((r) => r.checkId !== stopId || r.outcome !== "pass")
+              .concat([{ checkId: stopId, outcome: "regenerated", severity: "high", findings: checker.leakFindings }]);
             controller.enqueue(reidEvent({ type: "replace", content: checked.text }));
           }
         } catch (e) {

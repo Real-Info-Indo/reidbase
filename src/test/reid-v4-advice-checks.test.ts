@@ -1,0 +1,139 @@
+// Managed in code. Do not edit through Lovable.
+//
+// Tests for the checks proposed after the Phase 5 eval: A3 (legal or tax direction, named
+// verdicts), A4 (financial disclaimer placed by the server) and the Member region-label fix.
+import { describe, it, expect } from "vitest";
+import {
+  applyDisclaimer, checkSentenceA3, DISCLAIMER, isDisclaimerSentence, parseDisclaimerDecision,
+} from "../../supabase/functions/_shared/reid-v4/checks/advice.ts";
+import { type DataContext, fixRegionLabels } from "../../supabase/functions/_shared/reid-v4/checks/data.ts";
+import { checkFinishedReply, LIVE_CHECK_IDS, StreamChecker } from "../../supabase/functions/_shared/reid-v4/checks/run.ts";
+
+const ctx = (over: Partial<DataContext> = {}): DataContext => ({
+  tier: "enterprise", userMessage: "How is the market?", previousReplies: [], sourceText: "occupancy 55.9 ADR 151 $162", ...over,
+});
+
+function streamThrough(reply: string, c: DataContext, size: number) {
+  let out = "";
+  const sc = new StreamChecker(c, (t) => (out += t));
+  for (let i = 0; i < reply.length; i += size) { sc.push(reply.slice(i, i + size)); if (sc.leaked) break; }
+  const end = sc.end();
+  return { out, sc, end };
+}
+
+describe("A3: legal and tax directions, named verdicts", () => {
+  it.each([
+    "To legally operate, you must hold the following licences.",
+    "You are required to register as a Taxable Entrepreneur.",
+    "It is essential to verify the zoning before you buy.",
+    "Nominee agreements are considered void from the outset.",
+    "Rental income is subject to a 10% final tax.",
+    "Non-resident owners pay PPh 26 at 20% of gross income.",
+    "On the numbers, the data points to North Badung or Mengwi.",
+    "Pererenan is the stronger play for yield.",
+    "Position the project at or slightly above this median.",
+    "A $500k target is achievable for a villa of this size.",
+  ])("flags: %s", (s) => expect(checkSentenceA3(s).length).toBeGreaterThan(0));
+
+  it.each([
+    "Occupancy in North Badung averaged 55.9% for the 12 months to September 2026.",
+    "The data points to a softening in nightly rates across the south.",
+    "Bali's regulatory environment has tightened significantly, with short-term rental operations now subject to stricter licensing and compliance requirements.",
+    "REID recommends seeking professional legal and property advice for all property-related transactions.",
+    "Yield rose 1.2 percentage points to 9.6%.",
+    DISCLAIMER,
+  ])("passes: %s", (s) => expect(checkSentenceA3(s)).toEqual([]));
+
+  it("stops the stream and asks for a regeneration", () => {
+    const { out, sc, end } = streamThrough("Licensing has tightened. You must register with the OSS system. More text.", ctx(), 5);
+    expect(out).toBe("Licensing has tightened. ");
+    expect(sc.leaked).toBe(true);
+    expect(sc.stopCheck).toBe("A3");
+    expect(end.records.find((r) => r.checkId === "A3")?.outcome).toBe("regenerated");
+  });
+
+  it("strips what is left after the regeneration", () => {
+    const r = checkFinishedReply("Licensing has tightened. You must register with the OSS system.\n\nWant the supply picture?", ctx(), { stripLeaks: true });
+    expect(r.text).not.toContain("You must");
+    expect(r.leak).toBe(false);
+    expect(r.records.find((x) => x.checkId === "A3")?.outcome).toBe("fixed");
+  });
+});
+
+describe("A4: the financial disclaimer", () => {
+  it("recognises the disclaimer and close variants, not the regulatory note", () => {
+    expect(isDisclaimerSentence(DISCLAIMER)).toBe(true);
+    expect(isDisclaimerSentence("REID provides market intelligence, not financial or legal advice.")).toBe(true);
+    expect(isDisclaimerSentence("REID recommends seeking professional legal and property advice for all property-related transactions.")).toBe(false);
+  });
+
+  it("reads the classifier's answer", () => {
+    expect(parseDisclaimerDecision("REQUIRED")).toBe("required");
+    expect(parseDisclaimerDecision(" none.")).toBe("omit");
+    expect(parseDisclaimerDecision("Maybe")).toBeUndefined();
+  });
+
+  it("puts it before the closing question when required", () => {
+    const r = applyDisclaimer("Yield is 7.1%.\n\nWould you like the Mengwi comparison?", "required");
+    expect(r.text).toBe(`Yield is 7.1%.\n\n${DISCLAIMER}\n\nWould you like the Mengwi comparison?`);
+  });
+
+  it("moves a misplaced disclaimer and keeps one copy", () => {
+    const r = applyDisclaimer(`${DISCLAIMER} Yield is 7.1%.\n\nWould you like more?`, "required");
+    expect(r.text.split(DISCLAIMER).length - 1).toBe(1);
+    expect(r.text).toBe(`Yield is 7.1%.\n\n${DISCLAIMER}\n\nWould you like more?`);
+  });
+
+  it("removes it when the reply does not need it", () => {
+    const r = applyDisclaimer(`Occupancy was 55.9%.\n\n${DISCLAIMER}\n\nShall I break that down?`, "omit");
+    expect(r.text).toBe("Occupancy was 55.9%.\n\nShall I break that down?");
+  });
+
+  const reply = `Gross yield works out at 7.1% on those inputs.\n\n${DISCLAIMER}\n\nWould you like the net figure as well?`;
+  const plain = "Gross yield works out at 7.1% on those inputs.\n\nWould you like the net figure as well?";
+
+  it("streams the same output whatever the chunk size, required or not", () => {
+    for (const decision of ["required", "omit"] as const) {
+      const outs = [1, 3, 7, 50, 10000].map((n) => streamThrough(reply, ctx({ disclaimer: decision }), n).out);
+      for (const o of outs) expect(o).toBe(outs[0]);
+      expect(outs[0]).toBe(decision === "required" ? reply : plain);
+    }
+  });
+
+  it("adds it when the model left it out", () => {
+    const { out, end } = streamThrough(plain, ctx({ disclaimer: "required" }), 6);
+    expect(out).toBe(reply);
+    expect(end.records.find((r) => r.checkId === "A4")?.outcome).toBe("fixed");
+  });
+
+  it("leaves the model alone when the server made no decision", () => {
+    expect(streamThrough(reply, ctx(), 6).out).toBe(reply);
+  });
+
+  it("is a reported live check", () => {
+    expect(LIVE_CHECK_IDS).toContain("A3");
+    expect(LIVE_CHECK_IDS).toContain("A4");
+  });
+});
+
+describe("Member region labels beside figures", () => {
+  it("reduces a bracketed neighbourhood to its region", () => {
+    expect(fixRegionLabels("North Badung (Canggu) holds 55.9% occupancy.").text).toBe("North Badung holds 55.9% occupancy.");
+    expect(fixRegionLabels("Canggu (North Badung) holds 55.9% occupancy.").text).toBe("North Badung holds 55.9% occupancy.");
+    expect(fixRegionLabels("North Badung (Canggu and Berawa) recorded 7.5% growth.").text).toBe("North Badung recorded 7.5% growth.");
+  });
+
+  it("leaves sentences without figures alone", () => {
+    const s = "Seminyak (Central Badung) is one of the most established markets.";
+    expect(fixRegionLabels(s).text).toBe(s);
+  });
+
+  it("applies to Member replies only, and is logged as a D1 fix", () => {
+    const text = "North Badung (Canggu) holds 55.9% occupancy.\n\nWant the ADR too?";
+    const free = streamThrough(text, ctx({ tier: "free" }), 4);
+    expect(free.out).toBe("North Badung holds 55.9% occupancy.\n\nWant the ADR too?");
+    expect(free.sc.leaked).toBe(false);
+    expect(free.end.records.some((r) => r.checkId === "D1" && r.outcome === "fixed")).toBe(true);
+    expect(streamThrough(text, ctx({ tier: "enterprise" }), 4).out).toBe(text);
+  });
+});

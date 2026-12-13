@@ -1,4 +1,4 @@
-export type Msg = { role: "user" | "assistant"; content: string; mode?: string };
+export type Msg = { role: "user" | "assistant"; content: string; mode?: string; timestamp?: string };
 
 export interface Folder {
   id: string;

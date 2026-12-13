@@ -10,3 +10,6 @@
 - [x] Publish the three written report summaries and Bali market questions page
 - [x] Link report summaries from Market reports and register all four pages for search and AI discovery
 - [x] Verify the new public pages, report links and mobile layouts
+- [x] Capture individual chat message timestamps and show WITA dates and minutes in admin logs, copied conversations and CSV
+- [x] Test timestamp capture, log preservation and WITA formatting; verify administrator display, copying and CSV with synthetic records
+- [ ] Verify newly captured message times in live chat logs: requires an active Wix administrator session after publishing

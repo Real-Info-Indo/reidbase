@@ -16,6 +16,7 @@ import {
   getFolders, moveToFolder, type Folder } from
 "@/lib/conversations";
 import { useTier } from "@/contexts/TierContext";
+import { createChatMessage } from "@/lib/chatTimestamps";
 import { useWixAuth } from "@/contexts/WixAuthContext";
 import { WhatsAppPopup } from "@/components/WhatsAppPopup";
 import { logConversation, flushConversationLog, logFeedback, submitFeedbackComment, cloudRenameConversation, cloudTogglePin, cloudMoveToFolder, refreshConversationSummary } from "@/lib/chatLogger";
@@ -961,7 +962,7 @@ export default function NewAnalysis() {
         ? `${input}\n\n[Tenure filter: both leasehold and freehold]`
         : input;
 
-    const userMsg: Msg = { role: "user", content: input };
+    const userMsg = createChatMessage("user", input);
     const msgForAI: Msg = { role: "user", content: enrichedInput };
 
     const newMessages = skipAddUserMsg ? [...messages] : [...messages, userMsg];
@@ -990,14 +991,16 @@ export default function NewAnalysis() {
     }
 
     let assistantSoFar = "";
+    let assistantTimestamp: string | undefined;
     const upsertAssistant = (chunk: string) => {
       assistantSoFar += chunk;
+      assistantTimestamp ??= new Date().toISOString();
       setMessages((prev) => {
         const last = prev[prev.length - 1];
         if (last?.role === "assistant") {
           return prev.map((m, i) => i === prev.length - 1 ? { ...m, content: assistantSoFar } : m);
         }
-        return [...prev, { role: "assistant", content: assistantSoFar, mode: searchMode }];
+        return [...prev, { role: "assistant", content: assistantSoFar, mode: searchMode, timestamp: assistantTimestamp }];
       });
     };
 
@@ -1062,7 +1065,8 @@ export default function NewAnalysis() {
         // Append to the partial answer so the user keeps what was generated.
         upsertAssistant(bubble);
       } else if (!assistantSoFar) {
-        setMessages((prev) => [...prev, { role: "assistant", content: bubble, mode: searchMode }]);
+        const errorMessage = createChatMessage("assistant", bubble, searchMode);
+        setMessages((prev) => [...prev, errorMessage]);
       }
     }
   };
@@ -1086,10 +1090,12 @@ export default function NewAnalysis() {
         message_index: messages.filter((m) => m.role === "user").length + 1,
         has_attachments: false,
       });
+      const userMessage = createChatMessage("user", input);
+      const assistantMessage = createChatMessage("assistant", MARKET_TRENDS_CANNED_REPLY, searchMode);
       setMessages((prev) => [
         ...prev,
-        { role: "user", content: input },
-        { role: "assistant", content: MARKET_TRENDS_CANNED_REPLY, mode: searchMode },
+        userMessage,
+        assistantMessage,
       ]);
       setQuery("");
       return;
@@ -1097,7 +1103,7 @@ export default function NewAnalysis() {
     // Check if we need tenure clarification
     if (needsTenureClarification(input, clarifiedLocations)) {
       // Add user message so the conversation view activates and the tenure popup is visible
-      const userMsg: Msg = { role: "user", content: input };
+      const userMsg = createChatMessage("user", input);
       setMessages((prev) => [...prev, userMsg]);
       setQuery("");
       setPendingTenureQuery(input);

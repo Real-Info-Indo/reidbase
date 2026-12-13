@@ -12,6 +12,7 @@ import type { Msg } from "@/lib/conversations";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { AdminGate } from "@/components/AdminGate";
 import { invokeAdmin } from "@/lib/adminApi";
+import { chatMessageHeading, formatChatTimestamp } from "@/lib/chatTimestamps";
 
 
 interface ChatLog {
@@ -75,7 +76,7 @@ export default function AdminChatLogs() {
 
   const handleCopyChat = (log: ChatLog) => {
     const text = log.messages
-      .map((m) => `${m.role === "user" ? "User" : "REID"}:\n${m.content}`)
+      .map((m) => `${chatMessageHeading(m)}:\n${m.content}`)
       .join("\n\n---\n\n");
     navigator.clipboard.writeText(text);
     toast.success("Full conversation copied");
@@ -149,14 +150,14 @@ export default function AdminChatLogs() {
     const escCsv = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const headers = ["Title", "User Name", "User Email", "Mode", "Tier", "Date", "Messages", "Likes", "Dislikes", "Copies", "Conversation"];
     const rows = selected.map((log) => {
-      const conversation = log.messages.map((m) => `${m.role === "user" ? "User" : "REID"}: ${m.content}`).join("\n\n");
+      const conversation = log.messages.map((m) => `${chatMessageHeading(m)}: ${m.content}`).join("\n\n");
       return [
         escCsv(log.title),
         escCsv(log.wix_user_name || "Anonymous"),
         escCsv(log.wix_user_email || ""),
         escCsv(log.search_mode || "data-analyst"),
         escCsv(log.user_tier || "unknown"),
-        escCsv(new Date(log.updated_at).toLocaleString("en-GB")),
+        escCsv(formatChatTimestamp(log.updated_at)),
         String(log.message_count),
         String(log.likes),
         String(log.dislikes),
@@ -237,7 +238,7 @@ export default function AdminChatLogs() {
                 <TableHead className="w-[80px]">Tier</TableHead>
                 <TableHead className="w-[80px]">Messages</TableHead>
                 <TableHead className="w-[100px]">Feedback</TableHead>
-                <TableHead className="w-[160px]">Last active</TableHead>
+                <TableHead className="w-[160px]">Last active (WITA)</TableHead>
                 <TableHead className="w-[100px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -294,10 +295,7 @@ export default function AdminChatLogs() {
                       </div>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
-                      {new Date(log.updated_at).toLocaleDateString("en-GB", {
-                        day: "numeric", month: "short", year: "numeric",
-                        hour: "2-digit", minute: "2-digit"
-                      })}
+                      {formatChatTimestamp(log.updated_at)}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
@@ -339,8 +337,9 @@ export default function AdminChatLogs() {
                                     : "bg-card border border-border text-foreground"
                                 }`}
                               >
-                                <div className="text-[10px] font-medium opacity-60 mb-1">
-                                  {msg.role === "user" ? "User" : "REID"}
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium opacity-60 mb-1">
+                                  <span>{msg.role === "user" ? "User" : "REID"}</span>
+                                  <span>{formatChatTimestamp(msg.timestamp)}</span>
                                 </div>
                                 {msg.role === "assistant" ? (
                                   <div className="prose prose-sm max-w-none dark:prose-invert prose-p:mb-4 prose-headings:mt-5 prose-headings:mb-2 prose-ul:ml-5 prose-ol:ml-5 prose-li:mb-1 prose-hr:my-4" style={{ lineHeight: 1.6 }}>

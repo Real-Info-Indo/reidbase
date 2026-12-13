@@ -219,7 +219,7 @@ export class StreamChecker {
   private readonly kept: Block[] = [];
   private readonly fixes: Record<string, string[]> = {};
   private hadBlocks = false;
-  /** A closing question held back so the disclaimer can go before it (A4, when required). */
+  /** A closing question (and any blocks after it) held back so the disclaimer can go before it (A4, when required). */
   private held = "";
   private readonly a4: string[] = [];
   leaked = false;
@@ -273,9 +273,13 @@ export class StreamChecker {
     this.emitRaw(h);
   }
 
-  /** Blocks and passthrough text: anything held goes first. */
+  /**
+   * Blocks and passthrough text. A block right after a held closing question (follow-up chips,
+   * a plan chip) stays with it, so the disclaimer goes before both; otherwise anything held goes first.
+   */
   private out(text: string) {
     if (!text) return;
+    if (this.held && this.ctx.disclaimer === "required") { this.held += text; return; }
     this.flushHeld();
     this.emitRaw(text);
   }

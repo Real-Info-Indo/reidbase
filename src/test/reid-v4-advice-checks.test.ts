@@ -110,6 +110,17 @@ describe("A4: the financial disclaimer", () => {
     expect(streamThrough(reply, ctx(), 6).out).toBe(reply);
   });
 
+  it("goes before the closing question and the chips that follow it", () => {
+    const chips = '```reid-visual\n{"type":"follow_up_chips","chips":[{"label":"Net yield figure","prompt":"What is the net yield on those inputs?"},{"label":"Compare with Mengwi","prompt":"How does that compare with Mengwi?"}]}\n```';
+    const text = `Gross yield works out at 7.1% on those inputs.\n\nWould you like the net figure as well?\n\n${chips}`;
+    const outs = [1, 5, 40, 10000].map((n) => streamThrough(text, ctx({ disclaimer: "required" }), n).out);
+    for (const o of outs) expect(o).toBe(outs[0]);
+    expect(outs[0].indexOf(DISCLAIMER)).toBeLessThan(outs[0].indexOf("Would you like"));
+    expect(outs[0].indexOf("Would you like")).toBeLessThan(outs[0].indexOf("follow_up_chips"));
+    const finished = checkFinishedReply(text, ctx({ disclaimer: "required" })).text;
+    expect(finished.indexOf(DISCLAIMER)).toBeLessThan(finished.indexOf("Would you like"));
+  });
+
   it("is a reported live check", () => {
     expect(LIVE_CHECK_IDS).toContain("A3");
     expect(LIVE_CHECK_IDS).toContain("A4");
@@ -123,8 +134,22 @@ describe("Member region labels beside figures", () => {
     expect(fixRegionLabels("North Badung (Canggu and Berawa) recorded 7.5% growth.").text).toBe("North Badung recorded 7.5% growth.");
   });
 
-  it("leaves sentences without figures alone", () => {
+  it("keeps the first-reference form when there is no figure", () => {
     const s = "Seminyak (Central Badung) is one of the most established markets.";
+    expect(fixRegionLabels(s).text).toBe(s);
+  });
+
+  it("reduces Region (Neighbourhood ...) in any sentence, with or without a figure", () => {
+    expect(fixRegionLabels("The figures that follow are for Central Badung (Seminyak) and North Badung (Berawa).").text)
+      .toBe("The figures that follow are for Central Badung and North Badung.");
+    expect(fixRegionLabels("North Badung (encompassing Berawa, Canggu, and Umalas) remains the primary rental engine.").text)
+      .toBe("North Badung remains the primary rental engine.");
+    expect(fixRegionLabels("South Badung (Uluwatu and Bingin) and Mengwi (Pererenan and Seseh) offer a balance.").text)
+      .toBe("South Badung and Mengwi offer a balance.");
+  });
+
+  it("leaves brackets that name no neighbourhood", () => {
+    const s = "Central Badung (the strongest region on yield) recorded 12.5%.";
     expect(fixRegionLabels(s).text).toBe(s);
   });
 

@@ -52,18 +52,27 @@ const REGION_RE = new RegExp(`\\b(${[...REGIONS].join("|")}|bali-wide|island-wid
 const escName = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]");
 const REGION_NAMES = [...new Set(LOCATIONS.map((l) => l.region).filter((r) => !["other", "non bali"].includes(r.toLowerCase())))]
   .sort((a, b) => b.length - a.length);
-const HOOD_LIST = `(?:${NEIGHBOURHOOD_NAMES.map(escName).join("|")})(?:\\s*(?:,|and|&|/)\\s*(?:${NEIGHBOURHOOD_NAMES.map(escName).join("|")}))*`;
+const HOOD_LIST = `(?:${NEIGHBOURHOOD_NAMES.map(escName).join("|")})(?:\\s*(?:,\\s*(?:and\\s+)?|and|&|/)\\s*(?:${NEIGHBOURHOOD_NAMES.map(escName).join("|")}))*`;
 const REGION_ALT = REGION_NAMES.map(escName).join("|");
-const REGION_THEN_HOODS = new RegExp(`\\b(${REGION_ALT})\\s*\\(\\s*(?:incl(?:uding|\\.)?\\s+|e\\.g\\.\\s+)?${HOOD_LIST}\\s*\\)`, "gi");
+// Any bracket after a region name that names a neighbourhood: "(Canggu)", "(encompassing Berawa, Canggu, and Umalas)".
+const REGION_THEN_BRACKET = new RegExp(`\\b(${REGION_ALT})\\s*\\(([^()\\n]{1,120})\\)`, "gi");
 const HOODS_THEN_REGION = new RegExp(`\\b${HOOD_LIST}\\s*\\(\\s*(${REGION_ALT})\\s*\\)`, "gi");
 
-/** Member only, sentences with figures: reduce bracketed region and neighbourhood pairs to the region. */
+/**
+ * Member only. "Region (Neighbourhood ...)" presents regional data as neighbourhood data, so it is
+ * reduced to the region in every sentence. "Neighbourhood (Region)" is the manual's first-reference
+ * form and is reduced only in a sentence that carries a figure.
+ */
 export function fixRegionLabels(sentence: string): { text: string; changes: string[] } {
   const changes: string[] = [];
-  if (!figuresIn(sentence).length) return { text: sentence, changes };
-  const text = sentence
-    .replace(REGION_THEN_HOODS, (m, region) => { changes.push(`${m} -> ${region}`); return region; })
-    .replace(HOODS_THEN_REGION, (m, region) => { changes.push(`${m} -> ${region}`); return region; });
+  let text = sentence.replace(REGION_THEN_BRACKET, (m, region: string, inner: string) => {
+    if (!NEIGHBOURHOOD_RE.test(inner)) return m;
+    changes.push(`${m} -> ${region}`);
+    return region;
+  });
+  if (figuresIn(text).length) {
+    text = text.replace(HOODS_THEN_REGION, (m, region) => { changes.push(`${m} -> ${region}`); return region; });
+  }
   return { text, changes };
 }
 

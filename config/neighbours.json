@@ -1,0 +1,190 @@
+{
+  "$comment": "DRAFT neighbour groups for combining 2 to 3 nearby locations when one location's sample is low (Tom, 15 December 2026). Drafted by Claude from Bali geography, NOT yet checked: confirmed is false and no code reads this file until Tom or the REID data team approves it. Each location lists up to 3 nearest comparable locations in the same REID region, so a combined figure never crosses a region boundary. Empty list: no comparable neighbour (use the region). 'Other ...' rows and the Other and Non Bali regions are left out.",
+  "confirmed": false,
+  "neighbours": {
+    "Canggu": [
+      "Berawa",
+      "Babakan",
+      "Padonan"
+    ],
+    "Berawa": [
+      "Canggu",
+      "Babakan"
+    ],
+    "Babakan": [
+      "Canggu",
+      "Berawa"
+    ],
+    "Padonan": [
+      "Canggu",
+      "Babakan"
+    ],
+    "Kerobokan": [
+      "Umalas",
+      "Bumbak"
+    ],
+    "Umalas": [
+      "Kerobokan",
+      "Bumbak"
+    ],
+    "Bumbak": [
+      "Umalas",
+      "Kerobokan"
+    ],
+    "Seminyak": [
+      "Legian"
+    ],
+    "Legian": [
+      "Seminyak",
+      "Kuta"
+    ],
+    "Kuta": [
+      "Legian"
+    ],
+    "Uluwatu": [
+      "Pecatu",
+      "Padang Padang",
+      "Nyang Nyang"
+    ],
+    "Pecatu": [
+      "Uluwatu",
+      "Bingin"
+    ],
+    "Padang Padang": [
+      "Bingin",
+      "Uluwatu"
+    ],
+    "Bingin": [
+      "Padang Padang",
+      "Balangan"
+    ],
+    "Balangan": [
+      "Bingin",
+      "Pecatu"
+    ],
+    "Nyang Nyang": [
+      "Uluwatu",
+      "Pecatu"
+    ],
+    "Melasti": [
+      "Ungasan",
+      "Nyang Nyang"
+    ],
+    "Ungasan": [
+      "Melasti",
+      "Kutuh"
+    ],
+    "Kutuh": [
+      "Pandawa",
+      "Ungasan"
+    ],
+    "Pandawa": [
+      "Kutuh",
+      "Ungasan"
+    ],
+    "Nusa Dua": [
+      "Benoa",
+      "Kutuh"
+    ],
+    "Benoa": [
+      "Nusa Dua"
+    ],
+    "Jimbaran": [
+      "Ungasan",
+      "Balangan"
+    ],
+    "Pererenan": [
+      "Seseh",
+      "Tumbak Bayuh"
+    ],
+    "Seseh": [
+      "Cemagi",
+      "Pererenan"
+    ],
+    "Cemagi": [
+      "Seseh",
+      "Munggu"
+    ],
+    "Munggu": [
+      "Cemagi",
+      "Buduk"
+    ],
+    "Buduk": [
+      "Munggu",
+      "Tumbak Bayuh"
+    ],
+    "Tumbak Bayuh": [
+      "Pererenan",
+      "Buduk"
+    ],
+    "Nyanyi": [
+      "Kedungu",
+      "Beraban"
+    ],
+    "Kedungu": [
+      "Nyanyi",
+      "Tanah Lot"
+    ],
+    "Beraban": [
+      "Tanah Lot",
+      "Nyanyi"
+    ],
+    "Tanah Lot": [
+      "Beraban",
+      "Kedungu"
+    ],
+    "Kaba Kaba": [
+      "Cepaka",
+      "Buwit"
+    ],
+    "Cepaka": [
+      "Kaba Kaba",
+      "Buwit"
+    ],
+    "Buwit": [
+      "Kaba Kaba",
+      "Cepaka"
+    ],
+    "Kediri": [
+      "Kaba Kaba",
+      "Beraban"
+    ],
+    "Balian": [],
+    "Bedugul": [],
+    "Ubud": [
+      "Pejeng",
+      "Tegalalang",
+      "Payangan"
+    ],
+    "Pejeng": [
+      "Ubud",
+      "Tegalalang"
+    ],
+    "Tegalalang": [
+      "Ubud",
+      "Payangan"
+    ],
+    "Payangan": [
+      "Ubud",
+      "Tegalalang"
+    ],
+    "Sukawati": [
+      "Saba",
+      "Keramas"
+    ],
+    "Saba": [
+      "Keramas",
+      "Sukawati"
+    ],
+    "Keramas": [
+      "Saba",
+      "Sukawati"
+    ],
+    "Sanur": [
+      "Denpasar"
+    ],
+    "Denpasar": [
+      "Sanur"
+    ]
+  }
+}

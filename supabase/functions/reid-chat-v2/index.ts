@@ -39,8 +39,9 @@ import {
 } from "../_shared/reid-v4/checks/advice.ts";
 import { DONE, readDeltas, reidEvent, textChunk } from "../_shared/reid-v4/sse.ts";
 import { type ReplyMeta, writeCheckLog } from "../_shared/reid-v4/log.ts";
+import { planSample, sampleBlocks } from "../_shared/reid-v4/sample.ts";
 
-const FUNCTION_VERSION = "reid-chat-v2.5"; // .2: A3, A4 and the Member region-label fix; .3: disclaimer before trailing chips, wider region-label fix; .4: yield questions need the disclaimer, paid plans full depth; .5: paid users told plainly the free-plan rules do not apply
+const FUNCTION_VERSION = "reid-chat-v2.6"; // .2: A3, A4 and the Member region-label fix; .3: disclaimer before trailing chips, wider region-label fix; .4: yield questions need the disclaimer, paid plans full depth; .5: paid users told plainly the free-plan rules do not apply; .6: low-sample locations get regional context from the same query
 const AI_MODEL = "google/gemini-3-flash-preview";
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODES: Mode[] = ["data-analyst", "sales-assistant", "marketing-assistant", "portfolio-analyst"];
@@ -198,6 +199,24 @@ serve(async (req) => {
       }
     }
 
+    // Low sample for one named location: add the region's figures from the same query (Tom, 15 December 2026).
+    let sampleBlock = "";
+    let contextRows: Array<Record<string, unknown>> = [];
+    if (dataPath === "sql" && rows) {
+      const plan = planSample(userMessage, rows, sql);
+      if (plan) {
+        const { data, error } = await supabase.rpc("execute_readonly_query", { query_text: plan.regionSql });
+        if (!error && Array.isArray(data) && data.length) {
+          contextRows = data as Array<Record<string, unknown>>;
+          sampleBlock = sampleBlocks(plan, rows, contextRows);
+          console.log(`[${FUNCTION_VERSION}] sample ${plan.band}: ${plan.location} n=${plan.sample}, ${plan.region} context added`);
+          // Below the drop threshold the location rows are withheld, so the checks trace against the region only.
+          if (plan.band === "drop") rows = contextRows;
+          else contextRows = [...rows, ...contextRows];
+        } else console.error(`[${FUNCTION_VERSION}] regional context query failed for ${plan.location}`, error);
+      }
+    }
+
     // Market context text the model sees (and the checks trace figures against).
     // On the SQL path the model gets the query rows only (as the live explain step does), so the
     // "figures from this block only" rule holds; the market text is for the other paths.
@@ -212,7 +231,9 @@ serve(async (req) => {
     const disclaimer = await disclaimerPromise;
     const system = [assemblePrompt({ mode, tier, dataPath, components: "full" }).text, disclaimer ? disclaimerInstruction(disclaimer) : "", runtime, marketText].filter((x) => x && x.trim()).join("\n\n");
     const finalUser = dataPath === "sql"
-      ? { role: "user", content: `${userMessage}\n\n[SQL query executed]:\n${sql}\n\n[REID VERIFIED DATA -- source: live REID database query. All figures in your response must be drawn from this block only]:\n${JSON.stringify(rows, null, 2)}${attachmentBlock}` }
+      ? { role: "user", content: sampleBlock
+        ? `${userMessage}\n\n[SQL query executed]:\n${sql}\n\n[REID VERIFIED DATA -- source: live REID database queries. All figures in your response must be drawn from these blocks only]\n\n${sampleBlock}${attachmentBlock}`
+        : `${userMessage}\n\n[SQL query executed]:\n${sql}\n\n[REID VERIFIED DATA -- source: live REID database query. All figures in your response must be drawn from this block only]:\n${JSON.stringify(rows, null, 2)}${attachmentBlock}` }
       : lastWithExtras;
     const modelMessages = [{ role: "system", content: system }, ...history, finalUser];
 
@@ -227,7 +248,7 @@ serve(async (req) => {
       tier,
       userMessage: typedPrompt,
       previousReplies: history.filter((m: { role: string }) => m.role === "assistant").map((m: { content: string }) => String(m.content ?? "")),
-      rows,
+      rows: contextRows.length ? contextRows : rows,
       sourceText: `${marketText}\n${scraped}\n${attachmentBlock}`,
       disclaimer,
     };

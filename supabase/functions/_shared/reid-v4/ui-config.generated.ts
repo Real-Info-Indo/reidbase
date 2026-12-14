@@ -3,11 +3,11 @@
 // Safe for the browser: config only, no prompt text.
 export const UI_CONFIG = {
   "checks": {
-    "$comment": "Thresholds for the live checks (brief Section 7). minSample values are the brief's PROPOSAL (Section 8, open item): confirmed false until Tom decides. D1 depth checks stop and regenerate the reply. Paid plans all have full depth (DEV-14, Tom, 15 December 2026), so in practice D1 now gates Member (free) only.",
+    "$comment": "Thresholds for the live checks (brief Section 7). minSample values confirmed by Tom on 15 December 2026: below 10 records no location figure; below 30 the location figure with regional context. D1 depth checks stop and regenerate the reply. Paid plans all have full depth (DEV-14, Tom, 15 December 2026), so in practice D1 now gates Member (free) only.",
     "minSample": {
       "drop": 10,
       "lowConfidence": 30,
-      "confirmed": false
+      "confirmed": true
     },
     "maxComponents": 2,
     "maxCharts": 1,

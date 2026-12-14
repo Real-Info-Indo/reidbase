@@ -45,6 +45,17 @@ const NEIGHBOURHOOD_NAMES = LOCATIONS
 const NEIGHBOURHOOD_RE = new RegExp(`\\b(${NEIGHBOURHOOD_NAMES.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]")).join("|")})\\b`, "i");
 const REGION_RE = new RegExp(`\\b(${[...REGIONS].join("|")}|bali-wide|island-wide|across bali)\\b`, "i");
 
+/** REID neighbourhoods named in a text, as their config entries (no regions, no "Other ..." rows). */
+export function namedNeighbourhoods(text: string): Array<{ name: string; region: string }> {
+  const found = text.match(new RegExp(NEIGHBOURHOOD_RE.source, "gi")) ?? [];
+  const norm = (n: string) => n.toLowerCase().replace(/[\s-]+/g, " ");
+  const names = [...new Set(found.map(norm))];
+  return names
+    .map((n) => LOCATIONS.find((l) => norm(l.name) === n))
+    .filter((l): l is (typeof LOCATIONS)[number] => !!l)
+    .map((l) => ({ name: l.name, region: l.region }));
+}
+
 // ---- D1 fix for Member (free): "North Badung (Canggu)" or "Canggu (North Badung)" beside a regional figure ----
 // Approved by Tom, 13 December 2026, after the Phase 5 eval. For a Member every figure is regional, so a
 // neighbourhood name in brackets next to the region (or the region in brackets after a neighbourhood)

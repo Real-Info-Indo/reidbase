@@ -1,0 +1,100 @@
+// Managed in code. Do not edit through Lovable.
+//
+// Sample confidence for one named location (Tom, 15 December 2026; config/checks.json minSample).
+// Fewer than `lowConfidence` records: give the location's own figures with the sample size, then the
+// REID region's figures as context. Fewer than `drop` records: no location figure; the region's
+// figures instead. The code decides this from the query rows, not the model, and runs the regional
+// query itself by rewriting the location filter in the model's SQL.
+
+import { PROMPT_DATA } from "./prompts.generated.ts";
+import { namedNeighbourhoods } from "./checks/data.ts";
+
+type Row = Record<string, unknown>;
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+
+/**
+ * Records behind one row. Sales: n (listings). Rentals: properties per month (total_properties is
+ * summed across months, so it is divided by months_covered). Null when the row carries no count.
+ */
+export function rowSample(r: Row): number | null {
+  const total = num(r.total_properties);
+  const months = num(r.months_covered);
+  if (total !== null) return months && months > 0 ? Math.round(total / months) : total;
+  for (const k of ["n", "sample_size", "listings", "count"]) {
+    const v = num(r[k]);
+    if (v !== null) return v;
+  }
+  return null;
+}
+
+/** Smallest sample across the rows: the figure the reply can be least sure of. */
+export function smallestSample(rows: Row[]): number | null {
+  const s = rows.map(rowSample).filter((v): v is number => v !== null);
+  return s.length ? Math.min(...s) : null;
+}
+
+export type Band = "normal" | "low" | "drop";
+export function band(n: number): Band {
+  const t = PROMPT_DATA.checks.minSample;
+  return n < t.drop ? "drop" : n < t.lowConfidence ? "low" : "normal";
+}
+
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Replace every filter on `location` for `name` with `replacement(alias)`, where alias is the table
+ * prefix ("" or "r."). Handles =, LIKE and ILIKE, with or without % and LOWER(). Returns null if
+ * nothing was replaced or the name is still in the query afterwards (an unhandled filter shape).
+ */
+export function rewriteLocationFilter(sql: string, name: string, replacement: (alias: string) => string): string | null {
+  const n = esc(name).replace(/ /g, "[\\s-]?");
+  const value = `'%?${n}%?'`;
+  const plain = new RegExp(`\\b((?:\\w+\\.)?)location\\s*(?:=|I?LIKE)\\s*${value}`, "gi");
+  const lower = new RegExp(`(?:LOWER|UPPER)\\(\\s*((?:\\w+\\.)?)location\\s*\\)\\s*(?:=|I?LIKE)\\s*${value}`, "gi");
+  let count = 0;
+  const out = sql
+    .replace(lower, (_m, alias: string) => { count++; return replacement(alias); })
+    .replace(plain, (_m, alias: string) => { count++; return replacement(alias); });
+  if (!count || new RegExp(n, "i").test(out)) return null;
+  return out;
+}
+
+export type SamplePlan = {
+  location: string;
+  region: string;
+  sample: number;
+  band: Exclude<Band, "normal">;
+  regionSql: string;
+};
+
+/**
+ * Decide whether this reply needs regional context. Only when the question names exactly one REID
+ * neighbourhood with a known region, the rows carry a count, and that count is below the
+ * low-confidence threshold. Null otherwise (comparisons, regions, no count, filter not rewritable).
+ */
+export function planSample(userMessage: string, rows: Row[], sql: string): SamplePlan | null {
+  const named = namedNeighbourhoods(userMessage).filter((l) => !/^(other|non bali)$/i.test(l.region));
+  if (named.length !== 1) return null;
+  const n = smallestSample(rows);
+  if (n === null) return null;
+  const b = band(n);
+  if (b === "normal") return null;
+  const { name, region } = named[0];
+  const regionSql = rewriteLocationFilter(sql, name, (alias) => `${alias}region = '${region.replace(/'/g, "''")}'`);
+  if (!regionSql) return null;
+  return { location: name, region, sample: n, band: b, regionSql };
+}
+
+/** The labelled blocks the model sees, and the instruction for this sample. */
+export function sampleBlocks(plan: SamplePlan, locationRows: Row[], regionRows: Row[]): string {
+  const { location, region, sample } = plan;
+  const head = plan.band === "low"
+    ? `[SAMPLE CHECK]: the smallest ${location} figure rests on ${sample} records, below ${PROMPT_DATA.checks.minSample.lowConfidence}. Give the ${location} figures, say how many records they rest on and that confidence is lower, then give the ${region} figures below as regional context, each labelled ${region}.`
+    : `[SAMPLE CHECK]: the smallest ${location} figure rests on ${sample} records, below ${PROMPT_DATA.checks.minSample.drop}. Do not give ${location} figures. Say there isn't enough ${location} data for a reliable read, then give the ${region} figures below, each labelled ${region}.`;
+  // Below the drop threshold the location rows are withheld, so they cannot be quoted.
+  return [
+    head,
+    plan.band === "low" ? `[REID VERIFIED DATA: ${location}, ${sample} records at the smallest cut]:\n${JSON.stringify(locationRows, null, 2)}` : "",
+    `[REID VERIFIED DATA: ${region} region, regional context, same query]:\n${JSON.stringify(regionRows, null, 2)}`,
+  ].filter(Boolean).join("\n\n");
+}

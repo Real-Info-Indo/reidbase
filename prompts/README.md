@@ -21,4 +21,4 @@ The assembler is `supabase/functions/_shared/reid-v4/assemble.ts`.
 - `shared/data-path-sql.md`: the live explain prompt's data source rule, confidence scoring and percentile range guidance, kept for replies built on live database rows. Dashes replaced; the live formatting and chart-on-request rules were left out because v4.0 replaces them.
 - `shared/data-path-sql-failed.md`: the live instruction for a failed or empty query, word for word.
 
-These are live text carried forward, not manual v4.0 text. Tom to review at the Phase 3 gate.
+These are live text carried forward, not manual v4.0 text. Tom to review at the Phase 3 gate. The confidence scoring in `data-path-sql.md` was rewritten to Tom's thresholds on 15 December 2026 (below 10 records no location figure; 10 to 29 the location figure plus regional context).

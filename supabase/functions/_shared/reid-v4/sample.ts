@@ -98,3 +98,17 @@ export function sampleBlocks(plan: SamplePlan, locationRows: Row[], regionRows: 
     `[REID VERIFIED DATA: ${region} region, regional context, same query]:\n${JSON.stringify(regionRows, null, 2)}`,
   ].filter(Boolean).join("\n\n");
 }
+
+/**
+ * Locations in the "Other" region (outside REID's core regions, for example Munduk or Amed) have too
+ * little data for a reliable read: no figures, and the user is pointed to the REID data team
+ * (Tom, 15 December 2026). Empty when no Other-region location is asked about.
+ */
+export function coverageNote(userMessage: string): string {
+  const named = namedNeighbourhoods(userMessage);
+  const other = named.filter((l) => /^other$/i.test(l.region));
+  if (!other.length) return "";
+  const rest = named.filter((l) => !/^other$/i.test(l.region)).map((l) => l.name);
+  const names = other.map((l) => l.name).join(" and ");
+  return `COVERAGE CHECK: ${names} ${other.length > 1 ? "are" : "is"} outside REID's core regions, where REID's data is too limited for a reliable read. Do not give figures for ${names}, and do not substitute figures from another location or region. Say so plainly in one or two sentences, then offer the REID data team for anything specific on ${names}.${rest.length ? ` Answer for ${rest.join(" and ")} as normal.` : ""}`;
+}

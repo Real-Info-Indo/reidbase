@@ -68,3 +68,21 @@ describe("planSample", () => {
     expect(text).toContain("280000");
   });
 });
+
+describe("Other region coverage", () => {
+  it("sends Other-region locations to the REID data team, with no figures", async () => {
+    const { coverageNote } = await import("../../supabase/functions/_shared/reid-v4/sample.ts");
+    const note = coverageNote("What is the average occupancy in Munduk?");
+    expect(note).toContain("Munduk is outside REID's core regions");
+    expect(note).toContain("REID data team");
+    expect(coverageNote("Occupancy in Amed and Munduk?")).toContain("are outside");
+  });
+  it("holds back only the Other-region location in a mixed question, and says nothing otherwise", async () => {
+    const { coverageNote } = await import("../../supabase/functions/_shared/reid-v4/sample.ts");
+    const mixed = coverageNote("Munduk versus Ubud for a rental?");
+    expect(mixed).toContain("Do not give figures for Munduk");
+    expect(mixed).toContain("Answer for Ubud as normal");
+    expect(coverageNote("How is Canggu doing?")).toBe("");
+    expect(coverageNote("What about Tabanan?")).toBe("");
+  });
+});

@@ -39,7 +39,7 @@ import {
 } from "../_shared/reid-v4/checks/advice.ts";
 import { DONE, readDeltas, reidEvent, textChunk } from "../_shared/reid-v4/sse.ts";
 import { type ReplyMeta, writeCheckLog } from "../_shared/reid-v4/log.ts";
-import { planSample, sampleBlocks } from "../_shared/reid-v4/sample.ts";
+import { coverageNote, planSample, sampleBlocks } from "../_shared/reid-v4/sample.ts";
 
 const FUNCTION_VERSION = "reid-chat-v2.6"; // .2: A3, A4 and the Member region-label fix; .3: disclaimer before trailing chips, wider region-label fix; .4: yield questions need the disclaimer, paid plans full depth; .5: paid users told plainly the free-plan rules do not apply; .6: low-sample locations get regional context from the same query
 const AI_MODEL = "google/gemini-3-flash-preview";
@@ -229,7 +229,7 @@ serve(async (req) => {
     }
 
     const disclaimer = await disclaimerPromise;
-    const system = [assemblePrompt({ mode, tier, dataPath, components: "full" }).text, disclaimer ? disclaimerInstruction(disclaimer) : "", runtime, marketText].filter((x) => x && x.trim()).join("\n\n");
+    const system = [assemblePrompt({ mode, tier, dataPath, components: "full" }).text, disclaimer ? disclaimerInstruction(disclaimer) : "", coverageNote(userMessage), runtime, marketText].filter((x) => x && x.trim()).join("\n\n");
     const finalUser = dataPath === "sql"
       ? { role: "user", content: sampleBlock
         ? `${userMessage}\n\n[SQL query executed]:\n${sql}\n\n[REID VERIFIED DATA -- source: live REID database queries. All figures in your response must be drawn from these blocks only]\n\n${sampleBlock}${attachmentBlock}`

@@ -53,4 +53,28 @@ The v2.3 retest (2026-12-phase5-v2.3) took the 37 remaining hard-fail replies to
 
 Tom confirmed the sample thresholds (config/checks.json minSample): fewer than 10 records, no location figure; fewer than 30, the location figure with regional context. For a question about one REID neighbourhood, the code takes the smallest sample in the query rows (n for sales; properties per month for rentals). Below 30 it rewrites the location filter in the same query to the neighbourhood's REID region, runs it, and passes both data sets to the model, labelled, with a [SAMPLE CHECK] instruction. Below 10 the location rows are withheld. The confidence scoring in prompts/shared/data-path-sql.md follows the same thresholds. If the filter cannot be rewritten safely (comparisons, IN lists), no context is added.
 
-Draft neighbour groups for combining 2 to 3 nearby locations are in config/neighbours.json (confirmed false, not used by code) for Tom or the REID data team to check.
+Neighbour groups (config/neighbours.json, not used by code yet) are built only for locations with fewer than 30 records, and never for the Other or Non Bali regions (Tom, 15 December 2026). The record counts come from this query, run through Lovable:
+
+```sql
+SELECT COALESCE(p.location, r.location) AS location,
+       COALESCE(p.region, r.region) AS region,
+       p.active_listings_6m, p.sold_12m, r.rental_properties_per_month
+FROM (
+  SELECT location, region,
+    COUNT(*) FILTER (WHERE TO_DATE(scrape_date, 'Mon/YY') >= (SELECT MAX(TO_DATE(scrape_date, 'Mon/YY')) FROM reid_properties) - INTERVAL '5 months') AS active_listings_6m,
+    COUNT(*) FILTER (WHERE availability = 'Sold' AND COALESCE(sold_date, '') <> '' AND TO_DATE(NULLIF(sold_date, ''), 'Mon/YY') >= (SELECT MAX(TO_DATE(NULLIF(sold_date, ''), 'Mon/YY')) FROM reid_properties) - INTERVAL '11 months') AS sold_12m
+  FROM reid_properties GROUP BY location, region
+) p
+FULL JOIN (
+  SELECT location, MAX(region) AS region, ROUND(SUM(count)::numeric / NULLIF(COUNT(DISTINCT date), 0)) AS rental_properties_per_month
+  FROM reid_rentals
+  WHERE TO_DATE(date, 'Mon/YY') >= (SELECT MAX(TO_DATE(date, 'Mon/YY')) FROM reid_rentals) - INTERVAL '11 months'
+  GROUP BY location
+) r ON r.location = p.location
+WHERE COALESCE(p.region, r.region) NOT IN ('Other', 'Non Bali')
+ORDER BY 2, 1;
+```
+
+A location qualifies for a neighbour group if any of the three counts is below 30.
+
+Locations in the Other region (for example Munduk, Amed, Lovina) get no figures: the reply says REID's data there is too limited for a reliable read and offers the REID data team (code: coverageNote in reid-v4/sample.ts).

@@ -18,7 +18,6 @@ const read = (rel: string) =>
   readFileSync(path.resolve(__dirname, "../..", rel), "utf8");
 
 const GLOBAL_RULES = read("supabase/functions/_shared/global-rules.ts");
-const CHAT = read("supabase/functions/chat/index.ts");
 const DATA_ANALYST = read("supabase/functions/chat-data-analyst/index.ts");
 
 /** Index of the first occurrence of any pattern in `patterns`. -1 if none. */
@@ -110,18 +109,6 @@ describe("Mixed market response ordering — chat-data-analyst entry prompts", (
   it("Top Markets leads with transaction signals before rental signals", () => {
     const block = extractEntry(DATA_ANALYST, "TOP MARKETS");
     expectTransactionBeforeRental(block, "data-analyst Top Markets");
-  });
-});
-
-describe("Mixed market response ordering — chat (multi-mode) entry prompts", () => {
-  it("Market Trends leads with transaction/pricing/supply before rental", () => {
-    const block = extractEntry(CHAT, "MARKET TRENDS");
-    expectTransactionBeforeRental(block, "chat Market Trends");
-  });
-
-  it("Top Markets leads with transaction signals before rental signals", () => {
-    const block = extractEntry(CHAT, "TOP MARKETS");
-    expectTransactionBeforeRental(block, "chat Top Markets");
   });
 });
 

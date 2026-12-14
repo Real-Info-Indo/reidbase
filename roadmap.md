@@ -13,3 +13,7 @@
 - [x] Capture individual chat message timestamps and show WITA dates and minutes in admin logs, copied conversations and CSV
 - [x] Test timestamp capture, log preservation and WITA formatting; verify administrator display, copying and CSV with synthetic records
 - [ ] Verify newly captured message times in live chat logs: requires an active Wix administrator session after publishing
+- [x] Remove the legacy chat function and confirm its address returns 404
+- [x] Restrict the AI market query function to the properties and rentals tables and verify blocked tables fail
+- [x] Harden appraisal uploads (type, extension and content checks, 10 uploads per IP per hour) and test real PDF, JPG, CSV and XLSX uploads
+- [ ] Update `src/pages/AppraisalRequest.test.tsx`: two tests still expect the old direct-to-storage upload flow and fail (needs Tom's approval to change a test)

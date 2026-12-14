@@ -1,5 +1,135 @@
 {
-  "$comment": "Neighbour groups for combining 2 to 3 nearby locations when a location has fewer than 30 records (Tom, 15 December 2026). Built only for locations below 30 records on the count query in docs/reid/phase5-review.md, and never for the Other or Non Bali regions (those go to the REID data team). Each group stays inside one REID region. Empty until the counts are in; a first draft from geography alone is in git history (c0520be). No code reads this file until Tom approves it.",
+  "$comment": "Neighbour groups for locations with fewer than 30 records on any of: active listings (6 months), sales (12 months), rental properties per month (12 months). Counts from Lovable, 15 December 2026. Groups stay inside one REID region; Other and Non Bali regions, and the catch-all 'Other ...' rows, are left out. An empty list means no useful neighbour: use the REID region. 'dominant' marks groups where one neighbour holds over 80% of the combined records for a thin metric, so a combined figure would mostly be that location's figure. DRAFT: confirmed false, no code reads this file until Tom approves it.",
   "confirmed": false,
-  "neighbours": {}
+  "countsAsOf": "2026-12-15",
+  "neighbours": {
+    "Babakan": [
+      "Canggu",
+      "Berawa"
+    ],
+    "Balangan": [
+      "Bingin",
+      "Pecatu"
+    ],
+    "Balian": [],
+    "Benoa": [
+      "Nusa Dua"
+    ],
+    "Buduk": [
+      "Munggu",
+      "Tumbak Bayuh"
+    ],
+    "Bumbak": [
+      "Umalas",
+      "Kerobokan"
+    ],
+    "Buwit": [
+      "Kaba Kaba",
+      "Cepaka"
+    ],
+    "Cemagi": [
+      "Seseh",
+      "Munggu"
+    ],
+    "Cepaka": [
+      "Kaba Kaba",
+      "Buwit"
+    ],
+    "Denpasar": [
+      "Sanur"
+    ],
+    "Jimbaran": [
+      "Ungasan",
+      "Balangan"
+    ],
+    "Kaba Kaba": [
+      "Nyanyi",
+      "Cepaka"
+    ],
+    "Kediri": [
+      "Kaba Kaba",
+      "Nyanyi"
+    ],
+    "Kedungu": [
+      "Nyanyi",
+      "Tanah Lot"
+    ],
+    "Keramas": [],
+    "Kerobokan": [
+      "Umalas",
+      "Bumbak"
+    ],
+    "Kuta": [
+      "Legian",
+      "Seminyak"
+    ],
+    "Kutuh": [
+      "Pandawa",
+      "Ungasan"
+    ],
+    "Legian": [
+      "Kuta",
+      "Seminyak"
+    ],
+    "Melasti": [
+      "Ungasan",
+      "Nyang Nyang"
+    ],
+    "Munggu": [
+      "Cemagi",
+      "Seseh"
+    ],
+    "Nusa Dua": [
+      "Pandawa",
+      "Kutuh"
+    ],
+    "Nyang Nyang": [
+      "Uluwatu",
+      "Pecatu"
+    ],
+    "Nyanyi": [
+      "Kedungu",
+      "Kaba Kaba"
+    ],
+    "Padang Padang": [
+      "Bingin",
+      "Uluwatu"
+    ],
+    "Padonan": [
+      "Canggu",
+      "Babakan"
+    ],
+    "Pandawa": [
+      "Kutuh",
+      "Ungasan"
+    ],
+    "Pecatu": [
+      "Uluwatu",
+      "Bingin"
+    ],
+    "Pejeng": [
+      "Ubud"
+    ],
+    "Saba": [],
+    "Tanah Lot": [
+      "Kedungu",
+      "Nyanyi"
+    ],
+    "Tumbak Bayuh": [
+      "Pererenan",
+      "Buduk"
+    ]
+  },
+  "dominant": {
+    "Benoa": "Nusa Dua",
+    "Denpasar": "Sanur",
+    "Kuta": "Seminyak",
+    "Kutuh": "Ungasan",
+    "Legian": "Seminyak",
+    "Melasti": "Ungasan",
+    "Nyang Nyang": "Uluwatu",
+    "Padonan": "Canggu",
+    "Pandawa": "Ungasan",
+    "Pejeng": "Ubud"
+  }
 }

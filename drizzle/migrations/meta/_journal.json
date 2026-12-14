@@ -15,6 +15,20 @@
       "when": 1794992693842,
       "tag": "0001_campaign_engagement_metrics",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797284360961,
+      "tag": "0002_restrict_execute_readonly_query",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797284404137,
+      "tag": "0003_appraisal_upload_rate_limit",
+      "breakpoints": true
     }
   ]
 }

@@ -315,6 +315,25 @@ export type Database = {
         }
         Relationships: []
       }
+      appraisal_upload_attempts: {
+        Row: {
+          created_at: string
+          id: number
+          ip_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          ip_hash: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          ip_hash?: string
+        }
+        Relationships: []
+      }
       chat_feedback: {
         Row: {
           comment: string | null
@@ -839,6 +858,10 @@ export type Database = {
       increment_chat_feedback_counter: {
         Args: { _conversation_id: string; _kind: string; _wix_user_id: string }
         Returns: number
+      }
+      record_appraisal_upload_attempt: {
+        Args: { p_ip_hash: string; p_limit?: number; p_window_seconds?: number }
+        Returns: boolean
       }
       reid_dashboard_filter_options: {
         Args: Record<PropertyKey, never>

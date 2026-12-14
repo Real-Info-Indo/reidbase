@@ -121,8 +121,8 @@ export function buildPersonalisationBlock(
     if (personalisation?.about) parts.push(`- About the user: ${personalisation.about}.`);
   }
 
-  // Team and Enterprise: include AI-generated summary
-  if (aiSummary && tier && (tier === "reid_base_pro" || tier === "enterprise")) {
+  // Every paid plan: include AI-generated summary
+  if (aiSummary && tier && (tier === "reid_base" || tier === "reid_base_pro" || tier === "enterprise")) {
     parts.push(`- User profile summary: ${aiSummary}`);
   }
 
@@ -269,11 +269,9 @@ export async function buildUserMemory(
     console.error("Failed to fetch user profile:", err);
   }
 
-  // Determine conversation limit by tier
-  const limit = tier === "enterprise" ? 30
-    : tier === "reid_base_pro" ? 15
-    : tier === "reid_base" ? 5
-    : 0;
+  // Conversation memory: every paid plan gets the same 30 recent conversations (Tom, 15 December 2026).
+  // Each adds about 100 tokens (title, first question, end of the last reply), so 30 is about 3,000 tokens per message.
+  const limit = tier === "enterprise" || tier === "reid_base_pro" || tier === "reid_base" ? 30 : 0;
 
   if (limit === 0) return { memory: "", aiSummary };
 

@@ -1,5 +1,5 @@
 {
-  "$comment": "Plan chip (brief K13) names, copy and actions. The model only names the gated data type and location; the front end fills the rest from here. Copy: plain statement, no urgency or discount wording. Actions are UI actions, never text the AI writes. The pricing URL is the one the app already uses (AppSidebar, UpgradeOverlay). Copy is DRAFT: confirmed false until Tom approves it.",
+  "$comment": "Plan chip (brief K13) names, copy and actions. Shown to Member (free) only: paid plans never receive upgrade prompts (DEV-14, Tom, 15 December 2026), and their tiers have nextPlan null. The model only names the gated data type and location; the front end fills the rest from here. Copy: plain statement, no urgency or discount wording. Actions are UI actions, never text the AI writes. The pricing URL is the one the app already uses (AppSidebar, UpgradeOverlay). Copy is DRAFT: confirmed false until Tom approves it.",
   "source": "Response Make-up Brief K13; manual v4.0 Section 4.6",
   "confirmed": false,
   "plans": {

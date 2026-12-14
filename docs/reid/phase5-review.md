@@ -40,9 +40,11 @@ Not covered by code: verdicts worded in other ways ("a better hedge", "the value
 - Full suite: 257 pass; the 2 AppraisalRequest failures were there before this work.
 - `reid-chat-v2` type-checks clean.
 
-## v2.4: yield disclaimer and paid depth (approved by Tom, 15 December 2026)
+## v2.4: yield disclaimer and paid plans (approved by Tom, 15 December 2026)
 
 The v2.3 retest (2026-12-phase5-v2.3) took the 37 remaining hard-fail replies to 21, with no new hard fails. Two causes had a direct code fix:
 
 - **Yield questions without the disclaimer (T5, three tiers).** The disclaimer classifier only asked for it when a yield was for a specific property. It now asks for it on any yield or return question, for a location, region, property type or property, as manual 4.2 requires. No question marked "disclaimer forbidden" in the bank asks about yield.
 - **REID Base Member given bedroom and tenure figures (T2, T4).** Tom confirmed the paid split in config/tiers.json: REID Base Member has location-level headline data; REID Base Team adds bedroom, tenure and segment breakdowns; REID Base Enterprise adds contract type, management type, period and up to 5 property records. paidDepthEnforced is now true, so D1 stops and regenerates a reply that goes beyond the plan. Run over all 83 REID Base Member and Team replies in the eval baselines, the check flags 7 sentences, all real leaks, and no false positives.
+
+**Superseded the same day (DEV-14, Tom, 15 December 2026):** instead of confirming the split, every paid plan now has full data access (location, bedroom, tenure, segment, contract type, management type, period), live data and up to 5 property records. Paid plans differ only in the number of users and the chat modes included, and never receive upgrade prompts; another mode is named only when the question calls for it. The plan chip is for Member (free) only. Conversation memory is 30 recent conversations for every paid plan, and every paid plan gets an AI profile summary. T2 and T4 expectations and the grader's tier table were updated to the new rule.

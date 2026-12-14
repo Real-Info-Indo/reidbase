@@ -1,5 +1,5 @@
 {
-  "$comment": "Entitlements per tier, from manual v4.0 Section 4.5. Tier ids are the ones already stored in user_entitlements and resolved by resolveVerifiedTier. displayName is the only name the AI may use for a tier. Depth for reid_base, reid_base_pro and enterprise was carried from v3.9 (manual 4.5 note, change log E1) and confirmed by Tom on 15 December 2026. Never use the word Freemium anywhere.",
+  "$comment": "Entitlements per tier, from manual v4.0 Section 4.5. Tier ids are the ones already stored in user_entitlements and resolved by resolveVerifiedTier. displayName is the only name the AI may use for a tier. Paid plans (reid_base, reid_base_pro, enterprise) all have full data depth, live data and up to 5 property records, and never receive upgrade prompts: Tom, 15 December 2026 (DEV-14), replacing the v3.9 depth split (manual 4.5). Paid plans differ only in users and chat modes. Never use the word Freemium anywhere.",
   "source": "manual-v4.0.md Section 4.5",
   "tiers": {
     "free": {
@@ -17,10 +17,10 @@
       "displayName": "REID Base Member",
       "paid": true,
       "modes": ["data-analyst"],
-      "depth": { "geography": "location", "breakdowns": [], "propertyRecords": 0 },
-      "yieldInputs": "location",
+      "depth": { "geography": "location", "breakdowns": ["bedroom", "tenure", "segment", "contract_type", "management_type", "period"], "propertyRecords": 5 },
+      "yieldInputs": "live_granular",
       "dashboard": true,
-      "nextPlan": "reid_base_pro",
+      "nextPlan": null,
       "confirmed": true
     },
     "reid_base_pro": {
@@ -28,10 +28,10 @@
       "paid": true,
       "modes": ["data-analyst", "sales-assistant"],
       "modeNotes": { "sales-assistant": "Team access to Sales Assistant, with database queries, decided by Tom on 11 December 2026 (change log B7, E3)." },
-      "depth": { "geography": "location", "breakdowns": ["bedroom", "tenure", "segment"], "propertyRecords": 0 },
-      "yieldInputs": "location_bedroom",
+      "depth": { "geography": "location", "breakdowns": ["bedroom", "tenure", "segment", "contract_type", "management_type", "period"], "propertyRecords": 5 },
+      "yieldInputs": "live_granular",
       "dashboard": true,
-      "nextPlan": "enterprise",
+      "nextPlan": null,
       "confirmed": true
     },
     "enterprise": {

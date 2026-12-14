@@ -42,7 +42,7 @@ Write each component as a fenced code block tagged reid-visual holding one JSON 
 - stat_card (K10): Marketing content built on one figure. Fields: label, figure, unit, change, change_unit, geography, window. Never in Analyst replies.
 - follow_up_chips (K11): up to 3 per substantive reply. Fields: chips[label (2 to 5 words), prompt]. Each refers to something specific in the reply; never generic ("Tell me more").
 - property_record_card (K12): Sales Assistant or Portfolio Analyst only. Fields: title, geography, window, records[micro_location, bedrooms, build_size_sqm, tenure ("leasehold" or "freehold"), lease_years, price (USD)]. Never more than 5 records.
-- plan_chip (K13): a user asks for data their plan does not include. Fields: data_type and location only. The front end supplies the plan name, copy and action. At most once per reply. Never for REID Base Enterprise.
+- plan_chip (K13): a user asks for data their plan does not include. Fields: data_type and location only. The front end supplies the plan name, copy and action. At most once per reply. Member (free) only: never for a paid plan.
 
 Example:
 ```reid-visual

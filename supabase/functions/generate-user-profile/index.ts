@@ -8,10 +8,11 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Every paid plan builds its profile from the same 30 recent conversations (Tom, 15 December 2026).
 const TIER_CONVERSATION_LIMITS: Record<string, number> = {
   enterprise: 30,
-  reid_base_pro: 15,
-  reid_base: 5,
+  reid_base_pro: 30,
+  reid_base: 30,
 };
 
 const PROFILE_GENERATION_PROMPT = `You are analysing a user's conversation history on REID, a Bali property market intelligence platform. Based on the conversations provided, generate a concise user profile summary that will help the AI personalise future responses.
@@ -58,12 +59,11 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
     // Find users with recent chat activity but stale or missing ai_summary
-    // Only process users on Team or Enterprise tiers -- Member gets conversation
-    // history only, no AI summary generation needed
+    // Every paid plan gets an AI profile summary (Tom, 15 December 2026)
     const { data: usersToProcess, error: usersError } = await supabase
       .from("user_profiles")
       .select("wix_user_id, nickname, display_name, occupation, business, about, tier, ai_summary, updated_at")
-      .in("tier", ["reid_base_pro", "enterprise"]);
+      .in("tier", ["reid_base", "reid_base_pro", "enterprise"]);
 
     if (usersError || !usersToProcess || usersToProcess.length === 0) {
       return new Response(JSON.stringify({ message: "No users to process" }), {

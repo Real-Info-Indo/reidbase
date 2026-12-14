@@ -3,7 +3,7 @@
 // Safe for the browser: config only, no prompt text.
 export const UI_CONFIG = {
   "checks": {
-    "$comment": "Thresholds for the live checks (brief Section 7). minSample values are the brief's PROPOSAL (Section 8, open item): confirmed false until Tom decides. D1 paid-tier depth checks stop and regenerate the reply: Tom confirmed the split on 15 December 2026.",
+    "$comment": "Thresholds for the live checks (brief Section 7). minSample values are the brief's PROPOSAL (Section 8, open item): confirmed false until Tom decides. D1 depth checks stop and regenerate the reply. Paid plans all have full depth (DEV-14, Tom, 15 December 2026), so in practice D1 now gates Member (free) only.",
     "minSample": {
       "drop": 10,
       "lowConfidence": 30,
@@ -24,7 +24,7 @@ export const UI_CONFIG = {
     }
   },
   "plans": {
-    "$comment": "Plan chip (brief K13) names, copy and actions. The model only names the gated data type and location; the front end fills the rest from here. Copy: plain statement, no urgency or discount wording. Actions are UI actions, never text the AI writes. The pricing URL is the one the app already uses (AppSidebar, UpgradeOverlay). Copy is DRAFT: confirmed false until Tom approves it.",
+    "$comment": "Plan chip (brief K13) names, copy and actions. Shown to Member (free) only: paid plans never receive upgrade prompts (DEV-14, Tom, 15 December 2026), and their tiers have nextPlan null. The model only names the gated data type and location; the front end fills the rest from here. Copy: plain statement, no urgency or discount wording. Actions are UI actions, never text the AI writes. The pricing URL is the one the app already uses (AppSidebar, UpgradeOverlay). Copy is DRAFT: confirmed false until Tom approves it.",
     "source": "Response Make-up Brief K13; manual v4.0 Section 4.6",
     "confirmed": false,
     "plans": {
@@ -75,14 +75,14 @@ export const UI_CONFIG = {
     },
     "reid_base": {
       "displayName": "REID Base Member",
-      "nextPlan": "reid_base_pro",
+      "nextPlan": null,
       "modes": [
         "data-analyst"
       ]
     },
     "reid_base_pro": {
       "displayName": "REID Base Team",
-      "nextPlan": "enterprise",
+      "nextPlan": null,
       "modes": [
         "data-analyst",
         "sales-assistant"

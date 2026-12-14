@@ -102,10 +102,9 @@ describe("components", () => {
     const { container } = render(<AssistantMarkdown content={fx("market-read").content} tier="reid_base" />);
     expect(components(container)).not.toContain("follow_up_chips");
   });
-  it("K13 plan chip names the next plan from config, never shown on Enterprise", () => {
+  it("K13 plan chip is for Member (free) only, never a paid plan (DEV-14)", () => {
     expect(planChipCopy({ data_type: "occupancy", location: "Canggu" }, "free")?.text).toBe("Occupancy for Canggu is available on REID Base Member.");
-    expect(planChipCopy({ data_type: "bedroom breakdown", location: "Uluwatu" }, "reid_base")?.text).toContain("REID Base Team");
-    expect(planChipCopy({ data_type: "occupancy" }, "enterprise")).toBeNull();
+    for (const t of ["reid_base", "reid_base_pro", "enterprise"]) expect(planChipCopy({ data_type: "occupancy", location: "Uluwatu" }, t)).toBeNull();
     const { container } = renderFixture("plan-chip-free", { tier: "enterprise" });
     expect(components(container)).not.toContain("plan_chip");
   });

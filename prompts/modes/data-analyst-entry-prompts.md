@@ -44,9 +44,7 @@ Calculate immediately. Do not revert to State 1, give a location overview, or re
 
 Default ADR and occupancy by tier:
 - Member: the REID regional figures for the region the property sits in. Say they are regional.
-- REID Base Member: location-level figures for the location.
-- REID Base Team: location and bedroom-level figures where available.
-- REID Base Enterprise: live granular figures for location, bedroom count and property type.
+- REID Base Member, REID Base Team and REID Base Enterprise: live granular figures for location, bedroom count and property type where available.
 
 Present:
 - Assumptions: ADR [figure] and occupancy [figure], with their level (regional / location / location and bedroom) and window

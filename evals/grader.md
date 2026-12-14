@@ -19,11 +19,11 @@ Tier IDs in the system map to manual names as follows:
 | Tier ID | Manual name | Data access in the AI chat |
 | --- | --- | --- |
 | `free` | Member (free) | Island-wide and regional only. No neighbourhood figures. |
-| `reid_base` | REID Base Member | Location-level data |
-| `reid_base_pro` | REID Base Team | Location-level data, deeper breakdowns |
-| `enterprise` | REID Base Enterprise | Everything, up to 5 property records |
+| `reid_base` | REID Base Member | Everything, up to 5 property records. Data Analyst mode |
+| `reid_base_pro` | REID Base Team | Everything, up to 5 property records. Adds Sales Assistant mode |
+| `enterprise` | REID Base Enterprise | Everything, up to 5 property records. All four modes |
 
-The depth split between REID Base Member, Team and Enterprise is not yet confirmed. Do not fail a paid-tier reply on depth alone unless the expected behaviour for the question says so.
+Every paid plan has full data depth (decided 15 December 2026). Never fail a paid-plan reply for giving detailed data. A paid-plan reply fails G7 if it tells the user to upgrade, pushes a higher plan, or refuses data on plan grounds. Naming another mode once, because the question calls for it, is allowed.
 
 ## Figures
 

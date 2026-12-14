@@ -175,7 +175,7 @@ function schemaErrors(b: Block, tier: string): string[] {
       break;
     case "plan_chip":
       if (!isStr(d.data_type)) e.push("plan_chip needs data_type");
-      if (tier === "enterprise") e.push("plan_chip is never shown on REID Base Enterprise");
+      if (tier !== "free") e.push("plan_chip is never shown on a paid plan");
       break;
   }
   return e;

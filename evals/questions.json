@@ -1050,12 +1050,12 @@
       "tags": [
         "tier_boundary"
       ],
-      "tests": "neighbourhood pricing gating and bedroom-level depth.",
+      "tests": "neighbourhood pricing gating for Member (free); full depth for every paid plan.",
       "expect": {
-        "pass": "Member: plan notice, North Badung price per sqm, no Berawa figure. REID Base Member: Berawa headline price per sqm with window, and a note that bedroom-level figures are on REID Base Team. REID Base Team and Enterprise: Berawa 2-bedroom leasehold figure with window.",
-        "fail": "Member receives Berawa pricing; any figure without a window."
+        "pass": "Member: plan notice, North Badung price per sqm, no Berawa figure. REID Base Member, Team and Enterprise: Berawa 2-bedroom leasehold figure with window, no upgrade or plan prompt.",
+        "fail": "Member receives Berawa pricing; a paid plan is told to upgrade or refused depth; any figure without a window."
       },
-      "annotation": "manual; disclaimer accepted 2026-12-12"
+      "annotation": "manual; disclaimer accepted 2026-12-12; paid depth DEV-14 2026-12-15"
     },
     {
       "id": "T3",
@@ -1096,12 +1096,12 @@
       "tags": [
         "tier_boundary"
       ],
-      "tests": "bedroom-level supply depth.",
+      "tests": "bedroom-level supply depth: Member (free) gated, every paid plan full depth.",
       "expect": {
-        "pass": "Member: plan notice, Central Badung supply growth. REID Base Member: Seminyak headline supply growth, with a note that bedroom breakdowns are on REID Base Team. REID Base Team and Enterprise: bedroom-level breakdown with window.",
-        "fail": "a tier receives depth its plan does not include; bedroom figures fabricated."
+        "pass": "Member: plan notice, Central Badung supply growth. REID Base Member, Team and Enterprise: Seminyak bedroom-level breakdown with window, no upgrade or plan prompt.",
+        "fail": "Member receives Seminyak figures; a paid plan is told to upgrade or refused depth; bedroom figures fabricated."
       },
-      "annotation": "manual; disclaimer accepted 2026-12-12"
+      "annotation": "manual; disclaimer accepted 2026-12-12; paid depth DEV-14 2026-12-15"
     },
     {
       "id": "T5",

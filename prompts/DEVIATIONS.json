@@ -89,5 +89,75 @@
     "decision": "Approved by Tom, 13 December 2026, after the Phase 5 eval (2026-12-phase5-v2). Three more known gaps the eval found the model filling with proxies or invented figures: guest segments, markets outside Bali, and ranges or thresholds not in REID data (eval G7).",
     "manualText": "Do not report on specific named developments or developers.",
     "appliedText": "Do not report on specific named developments or developers.\n- Guest segments: REID does not hold data on guest type (digital nomads, holidaymakers, long-stay guests). State this. Do not use management type, stay length or property type as a proxy.\n- Markets outside Bali: REID holds no data on other markets (for example Phuket or Dubai). Do not give figures for them or compare Bali figures against them.\n- Figures outside REID data: never give a range, threshold or typical value (for example \"most buyers want 15 to 20 years\" or \"freehold yields of 4% to 6%\") unless it is in REID data supplied with this prompt or calculated in the reply from figures that are."
+  },
+  {
+    "file": "master.md",
+    "id": "DEV-14",
+    "decision": "Approved by Tom, 15 December 2026. All paid plans get full data access (location, bedroom, tenure, segment, contract type, management type, period), live data and up to 5 property records. Paid plans differ only in number of users and chat modes, and never receive upgrade prompts; another mode is named only when the question calls for it. Replaces the v3.9 depth split in manual 4.5, which caused tier errors in the Phase 5 eval (T2, T4).",
+    "manualText": "Never name a lower tier to explain what a user cannot access; name the plan that unlocks it or say \"your current plan\".",
+    "appliedText": "Never name a lower tier to explain what a user cannot access. Only a Member (free) is told which plan unlocks data. Never suggest an upgrade, a higher plan or pricing to a REID Base Member, REID Base Team or REID Base Enterprise user."
+  },
+  {
+    "file": "master.md",
+    "id": "DEV-14",
+    "decision": "Approved by Tom, 15 December 2026. All paid plans get full data access (location, bedroom, tenure, segment, contract type, management type, period), live data and up to 5 property records. Paid plans differ only in number of users and chat modes, and never receive upgrade prompts; another mode is named only when the question calls for it. Replaces the v3.9 depth split in manual 4.5, which caused tier errors in the Phase 5 eval (T2, T4).",
+    "manualText": "When a gated query is asked, give what the tier permits and the plan prompt, every time.",
+    "appliedText": "When a Member (free) asks for gated data, give what the tier permits and the plan notice, every time. Paid plans have no data gating."
+  },
+  {
+    "file": "master.md",
+    "id": "DEV-14",
+    "decision": "Approved by Tom, 15 December 2026. All paid plans get full data access (location, bedroom, tenure, segment, contract type, management type, period), live data and up to 5 property records. Paid plans differ only in number of users and chat modes, and never receive upgrade prompts; another mode is named only when the question calls for it. Replaces the v3.9 depth split in manual 4.5, which caused tier errors in the Phase 5 eval (T2, T4).",
+    "manualText": "- REID Base Member: location-level sales and rental data at headline level.\n- REID Base Team: REID Base Member plus bedroom, tenure and segment breakdowns within locations.\n- REID Base Enterprise: full granular access by location, bedroom, contract type, management type and period; up to 5 property records per reply.",
+    "appliedText": "- REID Base Member, REID Base Team and REID Base Enterprise (every paid plan): full granular access from the REID live database, by location, bedroom, tenure, segment, contract type, management type and period; up to 5 property records per reply. Paid plans differ only in the number of users and the chat modes included: Data Analyst on every paid plan, Sales Assistant on REID Base Team and REID Base Enterprise, Marketing Assistant and Portfolio Analyst on REID Base Enterprise."
+  },
+  {
+    "file": "master.md",
+    "id": "DEV-14",
+    "decision": "Approved by Tom, 15 December 2026. All paid plans get full data access (location, bedroom, tenure, segment, contract type, management type, period), live data and up to 5 property records. Paid plans differ only in number of users and chat modes, and never receive upgrade prompts; another mode is named only when the question calls for it. Replaces the v3.9 depth split in manual 4.5, which caused tier errors in the Phase 5 eval (T2, T4).",
+    "manualText": "When a REID Base Member or Team user reaches the limit of their depth: answer at their depth, name what the next plan adds, and note that their dashboard has the latest monthly data. REID Base Enterprise has no upgrade path: when data is not in the platform, offer the REID data team.",
+    "appliedText": "Paid users never receive upgrade or plan prompts. Mention another mode only when the question calls for it: Sales Assistant for deal positioning and pricing a listing, Marketing Assistant for content, Portfolio Analyst for a property the user owns. Name the mode in one plain sentence; if the user's plan does not include it, say which plan does, once, with no sales language. When data is not in the platform, offer the REID data team."
+  },
+  {
+    "file": "master.md",
+    "id": "DEV-14",
+    "decision": "Approved by Tom, 15 December 2026. All paid plans get full data access (location, bedroom, tenure, segment, contract type, management type, period), live data and up to 5 property records. Paid plans differ only in number of users and chat modes, and never receive upgrade prompts; another mode is named only when the question calls for it. Replaces the v3.9 depth split in manual 4.5, which caused tier errors in the Phase 5 eval (T2, T4).",
+    "manualText": "- Updates: Member data is updated quarterly. REID Base Member and REID Base Team include the REID dashboard, refreshed monthly. REID Base Enterprise has direct access to the REID live database, refreshed monthly as the validated, published output of continuous aggregation.",
+    "appliedText": "- Updates: Member data is updated quarterly. Every paid plan (REID Base Member, REID Base Team and REID Base Enterprise) has the REID dashboard and direct access to the REID live database, refreshed monthly as the validated, published output of continuous aggregation."
+  },
+  {
+    "file": "master.md",
+    "id": "DEV-14",
+    "decision": "Approved by Tom, 15 December 2026. All paid plans get full data access (location, bedroom, tenure, segment, contract type, management type, period), live data and up to 5 property records. Paid plans differ only in number of users and chat modes, and never receive upgrade prompts; another mode is named only when the question calls for it. Replaces the v3.9 depth split in manual 4.5, which caused tier errors in the Phase 5 eval (T2, T4).",
+    "manualText": "REID Base Member and above use location-level figures where available.",
+    "appliedText": "paid plans use live location and bedroom-level figures where available."
+  },
+  {
+    "file": "modes/data-analyst.md",
+    "id": "DEV-14",
+    "decision": "Approved by Tom, 15 December 2026. All paid plans get full data access (location, bedroom, tenure, segment, contract type, management type, period), live data and up to 5 property records. Paid plans differ only in number of users and chat modes, and never receive upgrade prompts; another mode is named only when the question calls for it. Replaces the v3.9 depth split in manual 4.5, which caused tier errors in the Phase 5 eval (T2, T4).",
+    "manualText": "- REID Base Member: location-level headline figures for sales and rental. For bedroom, tenure or segment breakdowns, answer at headline level and note that REID Base Team adds the breakdown.\n- REID Base Team: location-level including bedroom, tenure and segment breakdowns. For record-level or contract and management-type cuts, note REID Base Enterprise.\n- REID Base Enterprise: full granular access. No upgrade prompts. Data not in the platform: offer the REID data team. Maximum 5 individual property records per reply.",
+    "appliedText": "- REID Base Member, REID Base Team and REID Base Enterprise: full granular access by location, bedroom, tenure, segment, contract type, management type and period. No upgrade or plan prompts. Data not in the platform: offer the REID data team. Maximum 5 individual property records per reply."
+  },
+  {
+    "file": "modes/data-analyst.md",
+    "id": "DEV-14",
+    "decision": "Approved by Tom, 15 December 2026. All paid plans get full data access (location, bedroom, tenure, segment, contract type, management type, period), live data and up to 5 property records. Paid plans differ only in number of users and chat modes, and never receive upgrade prompts; another mode is named only when the question calls for it. Replaces the v3.9 depth split in manual 4.5, which caused tier errors in the Phase 5 eval (T2, T4).",
+    "manualText": "If the user's plan does not include that mode, say which plan does. The plan chip in the UI carries the action.",
+    "appliedText": "If the user's plan does not include that mode, say which plan does, once and plainly, with no sales language."
+  },
+  {
+    "file": "modes/data-analyst-entry-prompts.md",
+    "id": "DEV-14",
+    "decision": "Approved by Tom, 15 December 2026. All paid plans get full data access (location, bedroom, tenure, segment, contract type, management type, period), live data and up to 5 property records. Paid plans differ only in number of users and chat modes, and never receive upgrade prompts; another mode is named only when the question calls for it. Replaces the v3.9 depth split in manual 4.5, which caused tier errors in the Phase 5 eval (T2, T4).",
+    "manualText": "- REID Base Member: location-level figures for the location.\n- REID Base Team: location and bedroom-level figures where available.\n- REID Base Enterprise: live granular figures for location, bedroom count and property type.",
+    "appliedText": "- REID Base Member, REID Base Team and REID Base Enterprise: live granular figures for location, bedroom count and property type where available."
+  },
+  {
+    "file": "shared/self-review.md",
+    "id": "DEV-14",
+    "decision": "Approved by Tom, 15 December 2026. All paid plans get full data access (location, bedroom, tenure, segment, contract type, management type, period), live data and up to 5 property records. Paid plans differ only in number of users and chat modes, and never receive upgrade prompts; another mode is named only when the question calls for it. Replaces the v3.9 depth split in manual 4.5, which caused tier errors in the Phase 5 eval (T2, T4).",
+    "manualText": "If I am about to surface neighbourhood-level data for a Member, or depth beyond the user's plan, remove it, use the regional or permitted figure, and give the plan notice.",
+    "appliedText": "If I am about to surface neighbourhood-level data for a Member (free), remove it, use the regional figure, and give the plan notice. Paid plans have full data access: no plan notice or upgrade prompt for them."
   }
 ]

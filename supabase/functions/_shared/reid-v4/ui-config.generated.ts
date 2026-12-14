@@ -3,7 +3,7 @@
 // Safe for the browser: config only, no prompt text.
 export const UI_CONFIG = {
   "checks": {
-    "$comment": "Thresholds for the live checks (brief Section 7). minSample values are the brief's PROPOSAL (Section 8, open item): confirmed false until Tom decides. D1 paid-tier depth checks log only until Tom confirms the split in tiers.json.",
+    "$comment": "Thresholds for the live checks (brief Section 7). minSample values are the brief's PROPOSAL (Section 8, open item): confirmed false until Tom decides. D1 paid-tier depth checks stop and regenerate the reply: Tom confirmed the split on 15 December 2026.",
     "minSample": {
       "drop": 10,
       "lowConfidence": 30,
@@ -17,7 +17,7 @@ export const UI_CONFIG = {
       "max": 5
     },
     "maxPropertyRecords": 5,
-    "paidDepthEnforced": false,
+    "paidDepthEnforced": true,
     "numberTolerance": {
       "relative": 0.01,
       "absolute": 0.5

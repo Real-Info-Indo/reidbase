@@ -40,7 +40,7 @@ import {
 import { DONE, readDeltas, reidEvent, textChunk } from "../_shared/reid-v4/sse.ts";
 import { type ReplyMeta, writeCheckLog } from "../_shared/reid-v4/log.ts";
 
-const FUNCTION_VERSION = "reid-chat-v2.3"; // .2: A3, A4 and the Member region-label fix; .3: disclaimer before trailing chips, wider region-label fix
+const FUNCTION_VERSION = "reid-chat-v2.4"; // .2: A3, A4 and the Member region-label fix; .3: disclaimer before trailing chips, wider region-label fix; .4: yield questions need the disclaimer, paid depth enforced
 const AI_MODEL = "google/gemini-3-flash-preview";
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODES: Mode[] = ["data-analyst", "sales-assistant", "marketing-assistant", "portfolio-analyst"];

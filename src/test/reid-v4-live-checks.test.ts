@@ -170,9 +170,9 @@ describe("D1 tier leak", () => {
   it("Member (free): neighbourhood and region in one sentence is logged, not regenerated", () => {
     expect(checkSentenceD1("Padonan sits within North Badung, where occupancy averaged 55%.", "free")).toMatchObject({ leak: false, ambiguous: true });
   });
-  it("paid depth beyond the plan is logged only while the split is unconfirmed", () => {
+  it("paid depth beyond the plan stops the reply now the split is confirmed (Tom, 15 December 2026)", () => {
     const r = checkSentenceD1("Canggu three-bedroom leasehold villas average $420k.", "reid_base");
-    expect(r).toMatchObject({ leak: false, ambiguous: true });
+    expect(r).toMatchObject({ leak: true, ambiguous: false });
     expect(checkSentenceD1("Canggu three-bedroom leasehold villas average $420k.", "reid_base_pro").ambiguous).toBe(false);
   });
   it("strips a component carrying neighbourhood data for Member (free)", () => {

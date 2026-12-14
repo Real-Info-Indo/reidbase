@@ -60,7 +60,7 @@ export function disclaimerInstruction(d: DisclaimerDecision): string {
 export const DISCLAIMER_CLASSIFIER = `You decide whether REID's reply to a user's latest message needs a financial disclaimer. Answer with one word: REQUIRED or NONE.
 
 REQUIRED when the latest message:
-- asks for a yield or return estimate for a property or purchase;
+- asks about yields or returns, for a location, region, property type, specific property or purchase (manual 4.2: any reply with a yield or return estimate);
 - asks to benchmark, price or value a specific property, product, listing or project;
 - is choosing between options for a purchase or investment (two properties, two areas, two property types, two structures);
 - asks what to buy, sell, hold, build, launch or pay, how much to pay, whether something is worth it or worth looking at, where the data points, or when to buy or sell.

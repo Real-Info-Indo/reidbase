@@ -21,7 +21,7 @@ export const PROMPT_DATA = {
     "portfolio-analyst": ""
   },
   "tiers": {
-    "$comment": "Entitlements per tier, from manual v4.0 Section 4.5. Tier ids are the ones already stored in user_entitlements and resolved by resolveVerifiedTier. displayName is the only name the AI may use for a tier. Depth for reid_base, reid_base_pro and enterprise is a WORKING ASSUMPTION carried from v3.9 (manual 4.5 note, change log E1): confirmed is false until Tom confirms the split. Never use the word Freemium anywhere.",
+    "$comment": "Entitlements per tier, from manual v4.0 Section 4.5. Tier ids are the ones already stored in user_entitlements and resolved by resolveVerifiedTier. displayName is the only name the AI may use for a tier. Depth for reid_base, reid_base_pro and enterprise was carried from v3.9 (manual 4.5 note, change log E1) and confirmed by Tom on 15 December 2026. Never use the word Freemium anywhere.",
     "source": "manual-v4.0.md Section 4.5",
     "tiers": {
       "free": {
@@ -55,7 +55,7 @@ export const PROMPT_DATA = {
         "yieldInputs": "location",
         "dashboard": true,
         "nextPlan": "reid_base_pro",
-        "confirmed": false
+        "confirmed": true
       },
       "reid_base_pro": {
         "displayName": "REID Base Team",
@@ -79,7 +79,7 @@ export const PROMPT_DATA = {
         "yieldInputs": "location_bedroom",
         "dashboard": true,
         "nextPlan": "enterprise",
-        "confirmed": false
+        "confirmed": true
       },
       "enterprise": {
         "displayName": "REID Base Enterprise",
@@ -106,7 +106,7 @@ export const PROMPT_DATA = {
         "dashboard": true,
         "seats": 5,
         "nextPlan": null,
-        "confirmed": false
+        "confirmed": true
       }
     }
   },
@@ -782,7 +782,7 @@ export const PROMPT_DATA = {
     }
   ],
   "checks": {
-    "$comment": "Thresholds for the live checks (brief Section 7). minSample values are the brief's PROPOSAL (Section 8, open item): confirmed false until Tom decides. D1 paid-tier depth checks log only until Tom confirms the split in tiers.json.",
+    "$comment": "Thresholds for the live checks (brief Section 7). minSample values are the brief's PROPOSAL (Section 8, open item): confirmed false until Tom decides. D1 paid-tier depth checks stop and regenerate the reply: Tom confirmed the split on 15 December 2026.",
     "minSample": {
       "drop": 10,
       "lowConfidence": 30,
@@ -796,7 +796,7 @@ export const PROMPT_DATA = {
       "max": 5
     },
     "maxPropertyRecords": 5,
-    "paidDepthEnforced": false,
+    "paidDepthEnforced": true,
     "numberTolerance": {
       "relative": 0.01,
       "absolute": 0.5
@@ -805,4 +805,4 @@ export const PROMPT_DATA = {
 } as const;
 
 /** Short hash of everything above, logged with every reply so a check result traces to the exact prompts and config. */
-export const PROMPT_VERSION = "e71f939f82fe";
+export const PROMPT_VERSION = "6c1efdfc4632";

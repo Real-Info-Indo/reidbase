@@ -39,3 +39,10 @@ Not covered by code: verdicts worded in other ways ("a better hedge", "the value
 - New tests: `src/test/reid-v4-advice-checks.test.ts` (A3, A4 including chunk-size independence, Member region labels).
 - Full suite: 257 pass; the 2 AppraisalRequest failures were there before this work.
 - `reid-chat-v2` type-checks clean.
+
+## v2.4: yield disclaimer and paid depth (approved by Tom, 15 December 2026)
+
+The v2.3 retest (2026-12-phase5-v2.3) took the 37 remaining hard-fail replies to 21, with no new hard fails. Two causes had a direct code fix:
+
+- **Yield questions without the disclaimer (T5, three tiers).** The disclaimer classifier only asked for it when a yield was for a specific property. It now asks for it on any yield or return question, for a location, region, property type or property, as manual 4.2 requires. No question marked "disclaimer forbidden" in the bank asks about yield.
+- **REID Base Member given bedroom and tenure figures (T2, T4).** Tom confirmed the paid split in config/tiers.json: REID Base Member has location-level headline data; REID Base Team adds bedroom, tenure and segment breakdowns; REID Base Enterprise adds contract type, management type, period and up to 5 property records. paidDepthEnforced is now true, so D1 stops and regenerates a reply that goes beyond the plan. Run over all 83 REID Base Member and Team replies in the eval baselines, the check flags 7 sentences, all real leaks, and no false positives.

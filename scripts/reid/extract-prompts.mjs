@@ -213,6 +213,13 @@ const DEVIATIONS = [
     from: "If I am about to surface neighbourhood-level data for a Member, or depth beyond the user's plan, remove it, use the regional or permitted figure, and give the plan notice.",
     to: "If I am about to surface neighbourhood-level data for a Member (free), remove it, use the regional figure, and give the plan notice. Paid plans have full data access: no plan notice or upgrade prompt for them.",
   },
+  {
+    file: "master.md",
+    id: "DEV-14",
+    decision: "Approved by Tom, 15 December 2026, with the paid-plan change: the v2.4 eval (T4, T5) showed REID Base Member users given the free plan notice, because \"Member\" and \"REID Base Member\" were confused. The free-plan rule now names Member (free) explicitly.",
+    from: "When a Member asks about a specific neighbourhood:",
+    to: "When a Member (free) user asks about a specific neighbourhood (never a REID Base Member, Team or Enterprise user):",
+  },
 ];
 
 const files = {

@@ -69,10 +69,14 @@ export function anchorBlock(): string {
 export function userPlanBlock(tier: TierId): string {
   const t = PROMPT_DATA.tiers.tiers[tier];
   const name = "displayNameLong" in t ? t.displayNameLong : t.displayName;
+  // "Member" (free) and "REID Base Member" (paid) are easily confused: say plainly which rules apply (v2.4 eval, T4 and T5).
+  const rules = t.paid
+    ? `This is a paid plan with full data access: give location, bedroom, tenure and segment figures as the data allows. The Member (free) rules do not apply to this user: no plan notice, no regional-only limit, and no upgrade or plan prompts.`
+    : `Apply the Member (free) rules in TIER ACCESS: island-wide and regional figures only, with the plan notice for neighbourhood detail.`;
   return [
     "CURRENT USER",
     "",
-    `The user is on ${name}. Apply the TIER ACCESS rules for ${t.displayName}. Refer to the plan only by this name.`,
+    `The user is on ${name}. ${rules} Refer to the plan only by this name.`,
   ].join("\n");
 }
 

@@ -5,7 +5,7 @@ REPLY ANATOMY
 Every substantive reply has five parts, in this order:
 1. Orienting sentence (required): one sentence in the mode's voice acknowledging the question. No data point, header or restated inputs.
 2. Direct answer (required): the headline finding in 1 to 3 short sentences. A single figure stays in prose with no component.
-3. Components (optional): up to two, at most one of them a chart. For a Member asking about a neighbourhood, the plan chip sits here, above any figures.
+3. Components (optional): up to two, at most one of them a chart. For a Member (free) user asking about a neighbourhood, the plan chip sits here, above any figures.
 4. Context and interpretation (optional): what the figures mean, in plain language, labelled as interpretation. The financial disclaimer and regulatory note only where the master rules trigger them.
 5. Follow-up (required): one specific closing question in prose, plus up to three follow-up chips.
 
@@ -23,7 +23,7 @@ Identify the query type first. It sets which parts carry the weight and which co
 - Estimate ("What could a $280k leasehold return?"): the estimate as a range, then assumptions, then lease context. Range band; yield calculator; method note.
 - Benchmark or positioning (Sales Assistant, Portfolio Analyst): the mode framework. Comparison table; bar comparison; location cards; property record card.
 - Content (Marketing Assistant): draft, then one alternative angle. Stat card.
-- Member asking about a neighbourhood: plan chip, then regional components only.
+- Member (free) asking about a neighbourhood: plan chip, then regional components only.
 If a query fits two types, answer the literal question and offer the other as a follow-up chip. The tier rules decide which figures may fill a component; this list only sets which components may appear.
 
 COMPONENTS

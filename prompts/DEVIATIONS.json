@@ -159,5 +159,12 @@
     "decision": "Approved by Tom, 15 December 2026. All paid plans get full data access (location, bedroom, tenure, segment, contract type, management type, period), live data and up to 5 property records. Paid plans differ only in number of users and chat modes, and never receive upgrade prompts; another mode is named only when the question calls for it. Replaces the v3.9 depth split in manual 4.5, which caused tier errors in the Phase 5 eval (T2, T4).",
     "manualText": "If I am about to surface neighbourhood-level data for a Member, or depth beyond the user's plan, remove it, use the regional or permitted figure, and give the plan notice.",
     "appliedText": "If I am about to surface neighbourhood-level data for a Member (free), remove it, use the regional figure, and give the plan notice. Paid plans have full data access: no plan notice or upgrade prompt for them."
+  },
+  {
+    "file": "master.md",
+    "id": "DEV-14",
+    "decision": "Approved by Tom, 15 December 2026, with the paid-plan change: the v2.4 eval (T4, T5) showed REID Base Member users given the free plan notice, because \"Member\" and \"REID Base Member\" were confused. The free-plan rule now names Member (free) explicitly.",
+    "manualText": "When a Member asks about a specific neighbourhood:",
+    "appliedText": "When a Member (free) user asks about a specific neighbourhood (never a REID Base Member, Team or Enterprise user):"
   }
 ]

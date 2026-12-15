@@ -97,3 +97,10 @@ Locations in the Other region (for example Munduk, Amed, Lovina) get no figures:
 - Code: the disclaimer classifier call is gone (one fewer model call per reply). A4 now removes any disclaimer the model writes.
 - Evals: every question is now `disclaimer: "forbidden"`; grader G3 fails any financial disclaimer.
 - The no-advice rule (A3, G3) is unchanged.
+
+## v2.10: hedged licensing requirements (Tom, 15 December 2026, DEV-16)
+
+- The v2.9 test reply to "Do I need a licence to rent my villa on Airbnb?" listed the licences and building approvals the user needed ("you generally require a NIB", "the property itself must have the correct building approvals"). A3 caught only fixed phrases such as "you must".
+- A3 now also catches: "you (generally/will/would) need or require" followed by a licence, permit, NIB, PBG, SLF, registration or approval; "to lawfully/legally ..."; a property, business or company that "must have, hold, file, be located, be compliant ..."; and "must be registered/licensed/approved/tax-compliant".
+- Scanned against every past eval reply: 6 newly caught sentences, all genuine legal direction in legal questions (Q7.4-02, Q7.4-05, Q7.4-09). Two non-legal false positives ("the property must demonstrate a stronger rental performance") were designed out.
+- Master prompt (DEV-16): never list the licences, permits, registrations or approvals the user or their property needs, however hedged.

@@ -33,6 +33,13 @@ describe("A3: legal and tax directions, named verdicts", () => {
     "Pererenan is the stronger play for yield.",
     "Position the project at or slightly above this median.",
     "A $500k target is achievable for a villa of this size.",
+    // v2.9 licensing reply, 15 December 2026
+    "To lawfully rent a villa on platforms like Airbnb, you generally require a Business Identification Number (NIB) and a specific tourism operational licence.",
+    "Under the OSS system, short-term rental is a regulated business activity that must be correctly registered and tax-compliant.",
+    "Beyond the business licence, the property itself must have the correct building approvals.",
+    "You will need a PBG and SLF before letting the villa.",
+    "The property must be situated in a zone that permits tourism or commercial activity.",
+    "For a PT PMA, the company must still file annual corporate tax returns.",
   ])("flags: %s", (s) => expect(checkSentenceA3(s).length).toBeGreaterThan(0));
 
   it.each([
@@ -41,6 +48,13 @@ describe("A3: legal and tax directions, named verdicts", () => {
     "Bali's regulatory environment has tightened significantly, with short-term rental operations now subject to stricter licensing and compliance requirements.",
     "REID recommends seeking professional legal and property advice for all property-related transactions.",
     "Yield rose 1.2 percentage points to 9.6%.",
+    "Which licences apply to a particular property depends on its ownership structure, zoning and how it is operated.",
+    "Listings without valid registrations may face removal from booking platforms as enforcement increases.",
+    "If you need a different breakdown, I can filter by bedroom count.",
+    "Would you like to see occupancy for the region you need?",
+    "The property market in Canggu must absorb a large pipeline of new supply.",
+    "With a shorter lease, the property must demonstrate a stronger rental performance.",
+    "To justify that figure, the property needs to clearly outperform the middle 50% of active listings.",
     DISCLAIMER,
   ])("passes: %s", (s) => expect(checkSentenceA3(s)).toEqual([]));
 

@@ -656,6 +656,58 @@ export type Database = {
         }
         Relationships: []
       }
+      reid_response_checks: {
+        Row: {
+          block_type: string | null
+          check_id: string
+          conversation_id: string | null
+          created_at: string
+          data_path: string
+          findings: NonNullable<Json>
+          function_version: string
+          id: number
+          mode: string
+          outcome: string
+          prompt_version: string
+          reply_id: string
+          severity: string
+          tier: string
+        }
+        ComputedFields: never
+        Insert: {
+          block_type?: string | null
+          check_id: string
+          conversation_id?: string | null
+          created_at?: string
+          data_path: string
+          findings?: NonNullable<Json>
+          function_version: string
+          id?: never
+          mode: string
+          outcome: string
+          prompt_version: string
+          reply_id: string
+          severity: string
+          tier: string
+        }
+        Update: {
+          block_type?: string | null
+          check_id?: string
+          conversation_id?: string | null
+          created_at?: string
+          data_path?: string
+          findings?: NonNullable<Json>
+          function_version?: string
+          id?: never
+          mode?: string
+          outcome?: string
+          prompt_version?: string
+          reply_id?: string
+          severity?: string
+          tier?: string
+        }
+        Relationships: []
+      }
       report_downloads: {
         Row: {
           created_at: string
@@ -837,7 +889,23 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      reid_response_checks_daily: {
+        Row: {
+          applicable: number | null
+          check_id: string | null
+          corrected: number | null
+          day: string | null
+          failed: number | null
+          function_version: string | null
+          high_severity: number | null
+          mode: string | null
+          passed: number | null
+          prompt_version: string | null
+          tier: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       admin_analytics_summary: {

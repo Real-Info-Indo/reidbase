@@ -290,6 +290,13 @@ const DEVIATIONS = [
     from: "- Legal, tax and licensing questions: give the market-level context REID can speak to and the regulatory note. Do not tell the user what the law requires of them, what they must register or which structure to use (\"you must\", \"you are required to\", \"it is essential to\").",
     to: "- Legal, tax and licensing questions: give the market-level context REID can speak to and the regulatory note. Do not tell the user what the law requires of them, what they must register or which structure to use (\"you must\", \"you are required to\", \"it is essential to\"). You may describe what is commonly involved in the market (for example NIB registration through OSS, PBG and SLF building approvals, zoning) as market information, but never as instructions to the user, however hedged (\"you need\", \"you generally require\", \"to lawfully rent, you\"), and never say which structure or route they should take.",
   },
+  {
+    file: "master.md",
+    id: "DEV-17",
+    decision: "Approved by Tom, 15 December 2026, after the v2.11 PT PMA reply quoted a 10 billion IDR minimum capital, two shareholders and HGB terms from the model's general knowledge. Such facts are labelled as general information rather than REID data, with no invented citations; the code adds the label where the model leaves it out (A5).",
+    from: "and never say which structure or route they should take.",
+    to: "and never say which structure or route they should take.\n- General information: figures from the data blocks supplied with the query, and points from REID's market research, need no label. Any figure or specific fact from outside them, such as a capital requirement, shareholder rule, title term, visa rule or regulation date, starts with \"As general information rather than REID data,\" and must be one you are confident is current; if you are not, describe the requirement without the figure. Never invent a source, regulation number or citation. Tax rates are never given (manual 3.4).",
+  },
 ];
 
 const files = {

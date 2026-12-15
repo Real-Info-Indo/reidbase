@@ -4,7 +4,7 @@
 // verdicts), A4 (financial disclaimer placed by the server) and the Member region-label fix.
 import { describe, it, expect } from "vitest";
 import {
-  applyDisclaimer, checkSentenceA3, DISCLAIMER, isDisclaimerSentence,
+  applyDisclaimer, checkSentenceA3, DISCLAIMER, isDisclaimerSentence, labelGeneralKnowledge,
 } from "../../supabase/functions/_shared/reid-v4/checks/advice.ts";
 import { type DataContext, fixRegionLabels } from "../../supabase/functions/_shared/reid-v4/checks/data.ts";
 import { checkFinishedReply, LIVE_CHECK_IDS, StreamChecker } from "../../supabase/functions/_shared/reid-v4/checks/run.ts";
@@ -132,6 +132,7 @@ describe("A4: the financial disclaimer", () => {
   it("is a reported live check", () => {
     expect(LIVE_CHECK_IDS).toContain("A3");
     expect(LIVE_CHECK_IDS).toContain("A4");
+    expect(LIVE_CHECK_IDS).toContain("A5");
   });
 });
 
@@ -168,5 +169,34 @@ describe("Member region labels beside figures", () => {
     expect(free.sc.leaked).toBe(false);
     expect(free.end.records.some((r) => r.checkId === "D1" && r.outcome === "fixed")).toBe(true);
     expect(streamThrough(text, ctx({ tier: "enterprise" }), 4).out).toBe(text);
+  });
+});
+
+describe("A5: general-knowledge label (DEV-17)", () => {
+  it.each([
+    ["* **Capital Requirements:** As of current regulations, the minimum paid-up capital for a PT PMA is 10 billion IDR (approximately $640k).",
+     "* **Capital Requirements:** As general information rather than REID data, as of current regulations, the minimum paid-up capital for a PT PMA is 10 billion IDR (approximately $640k)."],
+    ["A PT PMA requires at least two shareholders.", "As general information rather than REID data, a PT PMA requires at least two shareholders."],
+    ["HGB allows the company to build for a fixed term, typically 30 years, extendable up to 80 years in total.",
+     "As general information rather than REID data, HGB allows the company to build for a fixed term, typically 30 years, extendable up to 80 years in total."],
+  ])("labels: %s", (input, expected) => expect(labelGeneralKnowledge(input)?.text).toBe(expected));
+
+  it.each([
+    "As general information rather than REID data, the minimum paid-up capital for a PT PMA is 10 billion IDR.",
+    "In general information terms, KITAS holders can stay 12 months.",
+    "Both locations show an identical median lease term of 26 years.",
+    "Investors using PT PMA structures focus on completed villas, which now account for 66% of sales.",
+    "The median leasehold villa in Berawa was listed at $340k across 38 listings.",
+  ])("leaves alone: %s", (s) => expect(labelGeneralKnowledge(s)).toBeNull());
+
+  it("labels in the finished reply and logs A5 as fixed", () => {
+    const r = checkFinishedReply("A PT PMA requires at least two shareholders.\n\nWould you like HGB villa prices?", ctx());
+    expect(r.text).toContain("As general information rather than REID data, a PT PMA requires at least two shareholders.");
+    expect(r.records.find((x) => x.checkId === "A5")?.outcome).toBe("fixed");
+  });
+
+  it("labels while streaming", () => {
+    const { out } = streamThrough("A PT PMA requires at least two shareholders. More text here.", ctx(), 7);
+    expect(out).toContain("As general information rather than REID data, a PT PMA requires at least two shareholders.");
   });
 });

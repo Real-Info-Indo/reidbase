@@ -12,7 +12,7 @@
 // Every live check is reported once per reply, pass or not, for the check log.
 
 import { applyProseFixes } from "./fixes.ts";
-import { applyDisclaimer, checkSentenceA3, DISCLAIMER, isDisclaimerSentence } from "./advice.ts";
+import { applyDisclaimer, checkSentenceA3, DISCLAIMER, isDisclaimerSentence, labelGeneralKnowledge } from "./advice.ts";
 import { runTextChecks } from "./text.ts";
 import { type Block, type ComponentEvent, checkBlock, ComponentLimiter, serialiseBlock } from "./components.ts";
 import {
@@ -21,7 +21,7 @@ import {
 } from "./data.ts";
 
 export const LIVE_CHECK_IDS = [
-  "A1", "A2", "A3", "A4", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8",
+  "A1", "A2", "A3", "A4", "A5", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8",
   "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8",
   "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9",
 ] as const;
@@ -112,6 +112,8 @@ interface SentenceResult {
   ambiguousD1?: string[];
   regionFixes: string[];
   disclaimerRemoved?: string;
+  /** A5: general-knowledge label added. */
+  generalLabel?: string;
 }
 
 /** The per-sentence prose checks, in order: disclaimer (A4), Member region labels, D1, A3. */
@@ -127,7 +129,9 @@ function checkSentence(s: string, ctx: DataContext): SentenceResult {
   if (d1.leak) return { text, stop: { id: "D1", findings: d1.findings }, regionFixes };
   const a3 = checkSentenceA3(text);
   if (a3.length) return { text, stop: { id: "A3", findings: a3 }, regionFixes };
-  return { text, ambiguousD1: d1.ambiguous ? d1.findings : undefined, regionFixes };
+  const a5 = labelGeneralKnowledge(text);
+  if (a5) text = a5.text;
+  return { text, ambiguousD1: d1.ambiguous ? d1.findings : undefined, regionFixes, generalLabel: a5?.finding };
 }
 
 function parseBlock(lang: string, body: string): Block {
@@ -179,6 +183,7 @@ export function checkFinishedReply(reply: string, ctx: DataContext, opts: { stri
       return sentences.map((s) => {
         const c = checkSentence(s, ctx);
         if (c.regionFixes.length) rec.add("D1", "fixed", c.regionFixes);
+        if (c.generalLabel) rec.add("A5", "fixed", [c.generalLabel]);
         if (c.disclaimerRemoved !== undefined) return "";
         if (c.stop) {
           leak = true; stopCheck ??= c.stop.id;
@@ -307,6 +312,7 @@ export class StreamChecker {
     for (const s of sentences) {
       const c = checkSentence(s, this.ctx);
       if (c.regionFixes.length) this.rec.add("D1", "fixed", c.regionFixes);
+      if (c.generalLabel) this.rec.add("A5", "fixed", [c.generalLabel]);
       if (c.disclaimerRemoved !== undefined) {
         this.a4.push(`removed: ${c.disclaimerRemoved}`);
         // Keep the paragraph break the removed sentence carried (outProse caps blank lines).

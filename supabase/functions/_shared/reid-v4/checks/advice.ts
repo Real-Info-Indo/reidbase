@@ -95,3 +95,29 @@ export function applyDisclaimer(text: string, decision: DisclaimerDecision): { t
   changes.push(at === paras.length - 1 ? "added at the end" : "added before the closing question");
   return { text: paras.join("\n\n"), changes };
 }
+
+// A5: general-knowledge label (Tom, 15 December 2026, DEV-17). Legal figures that are not REID data
+// (capital requirements, shareholder rules, title terms, visa rules) must say they are general
+// information. Where the model leaves the label out, it is added to the start of the sentence.
+export const GENERAL_LABEL = "As general information rather than REID data, ";
+const GENERAL_MARK = /\bgeneral\s+(?:information|knowledge)\b/i;
+const LEGAL_FIGURES: RegExp[] = [
+  /\b(?:paid-up|minimum)\s+(?:capital|investment)\b[^.?!\n]{0,80}?(?:\d|\bbillion\b)/i,
+  /(?:\d|\bbillion\b)[^.?!\n]{0,60}?\b(?:paid-up|minimum)\s+(?:capital|investment)\b/i,
+  /\b(?:at\s+least|a\s+minimum\s+of|minimum\s+of)\s+(?:one|two|three|four|five|\d+)\s+shareholders?\b/i,
+  /\b(?:HGB|Hak\s+(?:Guna\s+Bangunan|Pakai|Milik)|Right\s+to\s+(?:Build|Use))\b[^.?!\n]{0,120}?\b\d+\s+years?\b/i,
+  /\b\d+\s+years?\b[^.?!\n]{0,40}?\bextendable\b/i,
+  /\b(?:KITAS|KITAP|visa)\b[^.?!\n]{0,80}?\d/i,
+];
+const LOWER_FIRST = /^(?:The|A|An|This|These|That|Its|It|Under|As|For|In|Since|Each|Most|Once|When|While|There|Generally|Typically|Usually|Like|Foreign|Foreigners|Both|All|Any)\b/;
+
+/** A5 on one sentence: the sentence with the label added, and a finding, or null if none is needed. */
+export function labelGeneralKnowledge(sentence: string): { text: string; finding: string } | null {
+  if (GENERAL_MARK.test(sentence) || !LEGAL_FIGURES.some((re) => re.test(sentence))) return null;
+  // Insert after leading space, a list marker and a bold lead such as "**Capital Requirements:** ".
+  const lead = sentence.match(/^(\s*(?:[-*•]\s+|\d+\.\s+)?(?:\*\*[^*\n]{1,60}\*\*:?\s*)?)/)?.[1] ?? "";
+  let rest = sentence.slice(lead.length);
+  if (!rest.trim()) return null;
+  if (LOWER_FIRST.test(rest)) rest = rest[0].toLowerCase() + rest.slice(1);
+  return { text: `${lead}${GENERAL_LABEL}${rest}`, finding: `labelled: "${sentence.trim().slice(0, 140)}"` };
+}

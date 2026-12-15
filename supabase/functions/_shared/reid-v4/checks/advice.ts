@@ -105,11 +105,14 @@ const LEGAL_FIGURES: RegExp[] = [
   /\b(?:paid-up|minimum)\s+(?:capital|investment)\b[^.?!\n]{0,80}?(?:\d|\bbillion\b)/i,
   /(?:\d|\bbillion\b)[^.?!\n]{0,60}?\b(?:paid-up|minimum)\s+(?:capital|investment)\b/i,
   /\b(?:at\s+least|a\s+minimum\s+of|minimum\s+of)\s+(?:one|two|three|four|five|\d+)\s+shareholders?\b/i,
-  /\b(?:HGB|Hak\s+(?:Guna\s+Bangunan|Pakai|Milik)|Right\s+to\s+(?:Build|Use))\b[^.?!\n]{0,120}?\b\d+\s+years?\b/i,
-  /\b\d+\s+years?\b[^.?!\n]{0,40}?\bextendable\b/i,
+  /\b(?:HGB|Hak\s+(?:Guna\s+Bangunan|Pakai|Milik)|Right\s+to\s+(?:Build|Use))\b[^.?!\n]{0,120}?\b\d+[\s-]years?\b/i,
+  /\b\d+[\s-]years?\b[^.?!\n]{0,40}?\b(?:extendable|extended|renewable)\b/i,
   /\b(?:KITAS|KITAP|visa)\b[^.?!\n]{0,80}?\d/i,
 ];
-const LOWER_FIRST = /^(?:The|A|An|This|These|That|Its|It|Under|As|For|In|Since|Each|Most|Once|When|While|There|Generally|Typically|Usually|Like|Foreign|Foreigners|Both|All|Any)\b/;
+// After the label, an ordinary capitalised first word is lowercased ("Meeting" to "meeting");
+// acronyms and names are kept ("PT PMA", "HGB", "Bali", "Hak Guna Bangunan").
+const KEEP_CAPITAL = /^(?:Bali|Balinese|Indonesia|Indonesian|Hak|Jakarta|Denpasar|Badung|Gianyar|Tabanan|Mengwi|Ministry|Law|Government|Regulation|Online|Single|National|Right)\b/;
+const LOWER_FIRST = { test: (w: string) => /^[A-Z][a-z]*\b/.test(w) && !KEEP_CAPITAL.test(w) };
 
 /** A5 on one sentence: the sentence with the label added, and a finding, or null if none is needed. */
 export function labelGeneralKnowledge(sentence: string): { text: string; finding: string } | null {

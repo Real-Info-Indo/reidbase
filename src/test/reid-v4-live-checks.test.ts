@@ -331,3 +331,25 @@ describe("check log rows", () => {
     expect(rows[0].findings[0]).toHaveLength(300);
   });
 });
+
+describe("misformed component fence (15 December 2026)", () => {
+  const chips = '{"type":"follow_up_chips","chips":[{"label":"HGB vs Hak Pakai","prompt":"What is the difference between HGB and Hak Pakai?"}]}';
+  const reply = `HGB is a land title.\n\nAre you looking at HGB for a development?\n\nreid-visual\n\`\`\`json\n${chips}\n\`\`\``;
+  const ctx: DataContext = { tier: "enterprise", userMessage: "How long does HGB last?", previousReplies: [], sourceText: "" };
+  it("repairs it in the finished reply", () => {
+    const r = checkFinishedReply(reply, ctx);
+    expect(r.text).not.toMatch(/(^|\n)reid-visual\n/);
+    expect(r.text).not.toContain("```json");
+    expect(r.text).toContain("```reid-visual");
+  });
+  it.each([1, 4, 13, 50])("repairs it while streaming (chunks of %i)", (size) => {
+    let out = "";
+    const sc = new StreamChecker(ctx, (t) => { out += t; });
+    for (let i = 0; i < reply.length; i += size) sc.push(reply.slice(i, i + size));
+    sc.end();
+    expect(out).not.toMatch(/(^|\n)reid-visual\n/);
+    expect(out).not.toContain("```json");
+    expect(out).toContain("```reid-visual");
+    expect(out).toContain("Are you looking at HGB for a development?");
+  });
+});

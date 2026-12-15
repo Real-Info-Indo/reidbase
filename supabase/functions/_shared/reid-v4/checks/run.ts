@@ -103,6 +103,15 @@ function processBlock(b: Block, ctx: DataContext, limiter: ComponentLimiter, rec
   return blk;
 }
 
+// A component written as "reid-visual" on its own line followed by a ```json fence (seen in 2 of 800
+// replies, 15 December 2026) would reach the user as raw JSON. It is repaired to a ```reid-visual fence.
+const MISFENCE = /(^|\n)[ \t]*reid-visual[ \t]*\n[ \t]*```(?:json)?[ \t]*\n/g;
+// The start of one that has not fully arrived yet, held back while streaming.
+const MISFENCE_TAIL = /(?:^|\n)[ \t]*(?:r(?:e(?:i(?:d(?:\-(?:v(?:i(?:s(?:u(?:a(?:l)?)?)?)?)?)?)?)?)?)?|reid-visual[ \t]*\n[ \t]*`{0,3}(?:j(?:s(?:o(?:n)?)?)?)?|reid-visual[ \t]*)[ \t]*$/;
+export function repairComponentFences(text: string): string {
+  return text.replace(MISFENCE, "$1```reid-visual\n");
+}
+
 /** Checks that stop a reply and regenerate it once. */
 export type StopCheck = "D1" | "A3";
 
@@ -165,7 +174,7 @@ export function checkFinishedReply(reply: string, ctx: DataContext, opts: { stri
   let stopCheck: StopCheck | undefined;
   const leakFindings: string[] = [];
   const stops: Record<StopCheck, string[]> = { D1: [], A3: [] };
-  const parts = reply.split(/(```(?:reid-visual|chart)[ \t]*\n[\s\S]*?\n?```)/g);
+  const parts = repairComponentFences(reply).split(/(```(?:reid-visual|chart)[ \t]*\n[\s\S]*?\n?```)/g);
   const out: string[] = [];
   const fixes: Record<string, string[]> = {};
   for (let i = 0; i < parts.length; i++) {
@@ -352,6 +361,7 @@ export class StreamChecker {
         if (blk) { this.kept.push(blk); this.out(serialiseBlock(blk)); }
         continue;
       }
+      this.buf = repairComponentFences(this.buf);
       const fence = this.buf.match(/```(reid-visual|chart)[ \t]*\n/);
       const openFence = this.buf.indexOf("```");
       // Any other fenced block (```json, a bare ```) is not prose and not a component: pass it through as is.
@@ -380,6 +390,11 @@ export class StreamChecker {
         // Hold back a trailing "`" or "``" that may become a fence.
         const tail = this.buf.slice(-2);
         if (openFence === -1 && /`$/.test(tail)) proseEnd = this.buf.length - (tail === "``" ? 2 : 1);
+      }
+      if (!fence && !final) {
+        // Hold back a "reid-visual" line (or the start of one) that may open a misformed component fence.
+        const mis = this.buf.match(MISFENCE_TAIL);
+        if (mis) proseEnd = Math.min(proseEnd, mis.index! + (mis[0].startsWith("\n") ? 1 : 0));
       }
       const prose = this.buf.slice(0, proseEnd);
       const { complete, rest } = completeSentences(prose, final || !!fence);

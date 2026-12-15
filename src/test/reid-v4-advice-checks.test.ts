@@ -179,6 +179,11 @@ describe("A5: general-knowledge label (DEV-17)", () => {
     ["A PT PMA requires at least two shareholders.", "As general information rather than REID data, a PT PMA requires at least two shareholders."],
     ["HGB allows the company to build for a fixed term, typically 30 years, extendable up to 80 years in total.",
      "As general information rather than REID data, HGB allows the company to build for a fixed term, typically 30 years, extendable up to 80 years in total."],
+    ["* **Capital Requirements:** Meeting the minimum paid-up capital of 10 billion IDR.",
+     "* **Capital Requirements:** As general information rather than REID data, meeting the minimum paid-up capital of 10 billion IDR."],
+    ["* **Title Conversion:** Using the PT PMA to hold a Hak Guna Bangunan (HGB) title for an initial 30-year period, extendable thereafter.",
+     "* **Title Conversion:** As general information rather than REID data, using the PT PMA to hold a Hak Guna Bangunan (HGB) title for an initial 30-year period, extendable thereafter."],
+    ["Hak Pakai is granted for 30 years and can be extended.", "As general information rather than REID data, Hak Pakai is granted for 30 years and can be extended."],
   ])("labels: %s", (input, expected) => expect(labelGeneralKnowledge(input)?.text).toBe(expected));
 
   it.each([

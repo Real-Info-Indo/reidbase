@@ -393,7 +393,9 @@ async function gradeExisting(outDir: string, resultsFile: string) {
     const r: Row = JSON.parse(line);
     latest.set(`${r.id}|${r.tier}`, r);
   }
-  const todo = [...latest.values()].filter((r) => r.status === 200 && r.reply && !r.grade && byId.has(r.id));
+  // Modes other than Data Analyst first: on a capped budget, those are the least covered.
+  const todo = [...latest.values()].filter((r) => r.status === 200 && r.reply && !r.grade && byId.has(r.id))
+    .sort((x, y) => Number(x.mode === "data-analyst") - Number(y.mode === "data-analyst"));
   console.log(`${todo.length} collected replies to grade -> ${path.relative(repo, outDir)}`);
   let n = 0;
   await pool(todo, Number(args.concurrency), async (r) => {

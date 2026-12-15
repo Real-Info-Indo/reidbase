@@ -1,6 +1,6 @@
 {
-  "$comment": "Neighbour groups for locations with fewer than 30 records on any of: active listings (6 months), sales (12 months), rental properties per month (12 months). Counts from Lovable, 15 December 2026. Groups stay inside one REID region; Other and Non Bali regions, and the catch-all 'Other ...' rows, are left out. An empty list means no useful neighbour: use the REID region. 'dominant' marks groups where one neighbour holds over 80% of the combined records for a thin metric, so a combined figure would mostly be that location's figure. DRAFT: confirmed false, no code reads this file until Tom approves it.",
-  "confirmed": false,
+  "$comment": "Managed in code. Neighbour groups for locations with fewer than 30 records on any of: active listings (6 months), sales (12 months), rental properties per month (12 months). Counts from Lovable, 15 December 2026. Groups stay inside one REID region; Other and Non Bali regions, and the catch-all 'Other ...' rows, are left out. An empty list means no useful neighbour: the REID region is used. When a location's sample is below 30, sample.ts queries the location and its neighbours together and gives the combined figure as context, labelled with every location in it. Tom, 15 December 2026: blend every group, including those where one large neighbour holds most of the records.",
+  "confirmed": true,
   "countsAsOf": "2026-12-15",
   "neighbours": {
     "Babakan": [
@@ -119,17 +119,5 @@
       "Pererenan",
       "Buduk"
     ]
-  },
-  "dominant": {
-    "Benoa": "Nusa Dua",
-    "Denpasar": "Sanur",
-    "Kuta": "Seminyak",
-    "Kutuh": "Ungasan",
-    "Legian": "Seminyak",
-    "Melasti": "Ungasan",
-    "Nyang Nyang": "Uluwatu",
-    "Padonan": "Canggu",
-    "Pandawa": "Ungasan",
-    "Pejeng": "Ubud"
   }
 }

@@ -78,3 +78,9 @@ ORDER BY 2, 1;
 A location qualifies for a neighbour group if any of the three counts is below 30.
 
 Locations in the Other region (for example Munduk, Amed, Lovina) get no figures: the reply says REID's data there is too limited for a reliable read and offers the REID data team (code: coverageNote in reid-v4/sample.ts).
+
+## v2.7: neighbour groups (15 December 2026, branch only)
+
+- `config/neighbours.json`: 32 locations under 30 records on any count, from Lovable's counts. Keramas, Saba and Balian have no useful neighbour and use the region. Tom: blend every group, including those where one large neighbour holds most of the records.
+- When a single named location is below 30, `sample.ts` runs the model's query for the location and its neighbours together and the reply gives that figure labelled "A, B and C combined", then the region. Below 10 the location's own figure is still withheld.
+- Not yet tested live. Needs Tom's approval to push and a Lovable redeploy of reid-chat-v2.

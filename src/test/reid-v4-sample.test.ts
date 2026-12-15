@@ -1,3 +1,4 @@
+import { PROMPT_DATA } from "../../supabase/functions/_shared/reid-v4/prompts.generated.ts";
 import { describe, expect, it } from "vitest";
 import { band, planSample, rewriteLocationFilter, rowSample, sampleBlocks, smallestSample } from "../../supabase/functions/_shared/reid-v4/sample.ts";
 import { namedNeighbourhoods } from "../../supabase/functions/_shared/reid-v4/checks/data.ts";
@@ -59,6 +60,28 @@ describe("planSample", () => {
     expect(text).toContain("Do not give Nyanyi figures");
     expect(text).not.toContain("280000");
     expect(text).toContain("310000");
+  });
+  it("queries a thin location with its neighbours, and labels the blend", () => {
+    const plan = planSample("3-bed prices in Nyanyi?", [{ median_price_usd: 280000, n: 14 }], salesSql)!;
+    expect(plan.group).toEqual(["Nyanyi", "Kedungu", "Kaba Kaba"]);
+    expect(plan.groupSql).toContain("(location ILIKE '%Nyanyi%' OR location ILIKE '%Kedungu%' OR location ILIKE '%Kaba Kaba%')");
+    const text = sampleBlocks(plan, [{ median_price_usd: 280000, n: 14 }], [{ median_price_usd: 310000, n: 85 }], [{ median_price_usd: 295000, n: 50 }]);
+    expect(text).toContain("[REID VERIFIED DATA: Nyanyi, Kedungu and Kaba Kaba combined");
+    expect(text).toContain("not a Nyanyi figure");
+    expect(text.indexOf("295000")).toBeLessThan(text.indexOf("310000"));
+    // Group query failed or returned nothing: region only, no combined label.
+    expect(sampleBlocks(plan, [{ n: 14 }], [{ n: 85 }], [])).not.toContain("combined");
+  });
+  it("keeps every neighbour group inside one REID region and outside Other", () => {
+    const regionOf = new Map(PROMPT_DATA.locations.map((l) => [l.name, l.region]));
+    for (const [loc, ns] of Object.entries(PROMPT_DATA.neighbours as Record<string, readonly string[]>)) {
+      expect(regionOf.get(loc), loc).toBeTruthy();
+      expect(regionOf.get(loc)).not.toMatch(/^(other|non bali)$/i);
+      for (const n of ns) expect(regionOf.get(n), `${loc} > ${n}`).toBe(regionOf.get(loc));
+    }
+  });
+  it("uses the region alone where a location has no listed neighbours", () => {
+    expect(planSample("Prices in Balian?", [{ n: 3 }], salesSql.replace(/Nyanyi/g, "Balian"))!.group).toBeUndefined();
   });
   it("passes both blocks, labelled, for a low sample", () => {
     const plan = planSample("3-bed prices in Nyanyi?", [{ median_price_usd: 280000, n: 14 }], salesSql)!;

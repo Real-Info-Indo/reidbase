@@ -4,7 +4,9 @@
 // Fewer than `lowConfidence` records: give the location's own figures with the sample size, then the
 // REID region's figures as context. Fewer than `drop` records: no location figure; the region's
 // figures instead. The code decides this from the query rows, not the model, and runs the regional
-// query itself by rewriting the location filter in the model's SQL.
+// query itself by rewriting the location filter in the model's SQL. Where config/neighbours.json lists
+// neighbours for the location, it also runs the query for the location and its neighbours together
+// and gives that combined figure before the region's (Tom, 15 December 2026).
 
 import { PROMPT_DATA } from "./prompts.generated.ts";
 import { namedNeighbourhoods } from "./checks/data.ts";
@@ -65,7 +67,14 @@ export type SamplePlan = {
   sample: number;
   band: Exclude<Band, "normal">;
   regionSql: string;
+  /** The location and its neighbours, in that order, and the query over all of them; absent without neighbours. */
+  group?: string[];
+  groupSql?: string;
 };
+
+const sqlText = (s: string) => s.replace(/'/g, "''");
+/** "A, B and C" */
+export const listNames = (names: string[]) => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 
 /**
  * Decide whether this reply needs regional context. Only when the question names exactly one REID
@@ -80,21 +89,35 @@ export function planSample(userMessage: string, rows: Row[], sql: string): Sampl
   const b = band(n);
   if (b === "normal") return null;
   const { name, region } = named[0];
-  const regionSql = rewriteLocationFilter(sql, name, (alias) => `${alias}region = '${region.replace(/'/g, "''")}'`);
+  const regionSql = rewriteLocationFilter(sql, name, (alias) => `${alias}region = '${sqlText(region)}'`);
   if (!regionSql) return null;
-  return { location: name, region, sample: n, band: b, regionSql };
+  const plan: SamplePlan = { location: name, region, sample: n, band: b, regionSql };
+  const neighbours = (PROMPT_DATA.neighbours as Record<string, readonly string[]>)[name] ?? [];
+  if (neighbours.length) {
+    const group = [name, ...neighbours];
+    // Rewritten through a placeholder: the group filter names the location itself, which the rewrite's own check would reject.
+    const marked = rewriteLocationFilter(sql, name, (alias) => `\u0000${alias}\u0000`);
+    const groupSql = marked?.replace(/\u0000([^\u0000]*)\u0000/g, (_m, alias: string) => `(${group.map((g) => `${alias}location ILIKE '%${sqlText(g)}%'`).join(" OR ")})`);
+    if (groupSql) Object.assign(plan, { group, groupSql });
+  }
+  return plan;
 }
 
 /** The labelled blocks the model sees, and the instruction for this sample. */
-export function sampleBlocks(plan: SamplePlan, locationRows: Row[], regionRows: Row[]): string {
+export function sampleBlocks(plan: SamplePlan, locationRows: Row[], regionRows: Row[], groupRows: Row[] = []): string {
   const { location, region, sample } = plan;
+  const groupName = plan.group && groupRows.length ? listNames(plan.group) : "";
+  const context = groupName
+    ? `the combined figures for ${groupName} below, labelled "${groupName} combined" (a blend of neighbouring locations, not a ${location} figure), then the ${region} figures, each labelled ${region}`
+    : `the ${region} figures below, each labelled ${region}`;
   const head = plan.band === "low"
-    ? `[SAMPLE CHECK]: the smallest ${location} figure rests on ${sample} records, below ${PROMPT_DATA.checks.minSample.lowConfidence}. Give the ${location} figures, say how many records they rest on and that confidence is lower, then give the ${region} figures below as regional context, each labelled ${region}.`
-    : `[SAMPLE CHECK]: the smallest ${location} figure rests on ${sample} records, below ${PROMPT_DATA.checks.minSample.drop}. Do not give ${location} figures. Say there isn't enough ${location} data for a reliable read, then give the ${region} figures below, each labelled ${region}.`;
+    ? `[SAMPLE CHECK]: the smallest ${location} figure rests on ${sample} records, below ${PROMPT_DATA.checks.minSample.lowConfidence}. Give the ${location} figures, say how many records they rest on and that confidence is lower, then give ${context}, as context.`
+    : `[SAMPLE CHECK]: the smallest ${location} figure rests on ${sample} records, below ${PROMPT_DATA.checks.minSample.drop}. Do not give ${location} figures. Say there isn't enough ${location} data for a reliable read, then give ${context}.`;
   // Below the drop threshold the location rows are withheld, so they cannot be quoted.
   return [
     head,
     plan.band === "low" ? `[REID VERIFIED DATA: ${location}, ${sample} records at the smallest cut]:\n${JSON.stringify(locationRows, null, 2)}` : "",
+    groupName ? `[REID VERIFIED DATA: ${groupName} combined, neighbouring locations, same query]:\n${JSON.stringify(groupRows, null, 2)}` : "",
     `[REID VERIFIED DATA: ${region} region, regional context, same query]:\n${JSON.stringify(regionRows, null, 2)}`,
   ].filter(Boolean).join("\n\n");
 }

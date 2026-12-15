@@ -28,6 +28,7 @@ const data = {
   anchors: JSON.parse(read("config/anchors.json")),
   locations: JSON.parse(read("config/locations.json")).locations,
   checks: JSON.parse(read("config/checks.json")),
+  neighbours: JSON.parse(read("config/neighbours.json")).neighbours,
 };
 
 const body = `// Managed in code. Do not edit through Lovable.

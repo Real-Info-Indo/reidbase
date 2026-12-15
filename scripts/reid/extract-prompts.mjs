@@ -286,9 +286,9 @@ const DEVIATIONS = [
   {
     file: "master.md",
     id: "DEV-16",
-    decision: "Approved by Tom, 15 December 2026, after the v2.9 test reply to \"Do I need a licence to rent my villa on Airbnb?\" listed the licences and approvals the user needed. Licensing replies give market context and the regulatory note only, never the user's specific requirements, however hedged.",
+    decision: "Approved by Tom, 15 December 2026, after the v2.9 test reply to \"Do I need a licence to rent my villa on Airbnb?\" listed the licences and approvals the user needed. Revised the same day: naming what is commonly involved (NIB, PBG and SLF, zoning) is fine as market information; telling the user what they must do, however hedged, is not.",
     from: "- Legal, tax and licensing questions: give the market-level context REID can speak to and the regulatory note. Do not tell the user what the law requires of them, what they must register or which structure to use (\"you must\", \"you are required to\", \"it is essential to\").",
-    to: "- Legal, tax and licensing questions: give the market-level context REID can speak to and the regulatory note. Do not tell the user what the law requires of them, what they must register or which structure to use (\"you must\", \"you are required to\", \"it is essential to\"). Do not list which licences, permits, registrations or building approvals the user or their property needs, even hedged (\"you generally require\", \"the property must have\", \"to lawfully rent\"): say that requirements depend on the property and how it is operated, and leave the specifics to professional advice.",
+    to: "- Legal, tax and licensing questions: give the market-level context REID can speak to and the regulatory note. Do not tell the user what the law requires of them, what they must register or which structure to use (\"you must\", \"you are required to\", \"it is essential to\"). You may describe what is commonly involved in the market (for example NIB registration through OSS, PBG and SLF building approvals, zoning) as market information, but never as instructions to the user, however hedged (\"you need\", \"you generally require\", \"to lawfully rent, you\"), and never say which structure or route they should take.",
   },
 ];
 

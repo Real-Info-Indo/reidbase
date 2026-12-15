@@ -24,12 +24,10 @@ const LEGAL_DIRECTIONS: Array<[RegExp, string]> = [
   [/\b(?:essential|required)\s+for\s+legal\s+operation\b/i, "states a requirement on the user"],
   [/\b(?:are|is)\s+(?:considered\s+)?void\b/i, "legal verdict"],
   // Hedged requirements on the user (Tom, 15 December 2026, after the v2.9 licensing reply):
-  // "you generally require a NIB", "you will need a tourism licence".
+  // "you generally require a NIB", "you will need a tourism licence". Naming what is commonly
+  // involved, in the third person, is allowed (Tom, same day): "registration through OSS is standard".
   [/\byou\s+(?:\w+ly\s+)?(?:will\s+|would\s+|may\s+|might\s+)?(?:need|require)\b[^.?!\n]{0,80}?\b(?:licen[cs]es?|permits?|NIBs?|PBG|SLF|IMB|registration|approvals?|certificates?|KITAS|KITAP|PT\s?PMA|NPWP|tax\s+number)\b/i, "tells the user what they need legally"],
-  [/\bto\s+(?:lawfully|legally)\s+\w+|\bto\s+(?:operate|rent|let|build|own)\b[^.?!\n]{0,40}?\blawfully\b/i, "legal operating direction"],
-  // The law's requirements on the user's property or business: "the property itself must have the correct building approvals".
-  [/\b(?:the|your)\s+(?:property|villa|building|business|company|entity|rental|listing)\s+(?:itself\s+)?(?:must|needs\s+to|is\s+required\s+to|has\s+to)\s+(?:still\s+)?(?:have|hold|obtain|comply|align|file|declare|pay|be\s+(?:located|situated|zoned|compliant|registered|licensed|approved|permitted))\b/i, "states a requirement on the user's property"],
-  [/\bmust\s+(?:be\s+)?(?:correctly\s+|properly\s+|legally\s+|fully\s+)?(?:registered|licensed|permitted|declared|approved|tax-compliant)\b/i, "states a registration or licensing requirement"],
+  [/\bto\s+(?:lawfully|legally)\s+\w+[^.?!\n]{0,60}?\byou(?:r)?\b|\bto\s+(?:operate|rent|let|build|own)\b[^.?!\n]{0,40}?\blawfully\b[^.?!\n]{0,60}?\byou(?:r)?\b/i, "legal operating direction"],
 ];
 
 // Tax rates are not REID data (manual 3.4) and are tax advice.

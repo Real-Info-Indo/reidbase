@@ -104,3 +104,8 @@ Locations in the Other region (for example Munduk, Amed, Lovina) get no figures:
 - A3 now also catches: "you (generally/will/would) need or require" followed by a licence, permit, NIB, PBG, SLF, registration or approval; "to lawfully/legally ..."; a property, business or company that "must have, hold, file, be located, be compliant ..."; and "must be registered/licensed/approved/tax-compliant".
 - Scanned against every past eval reply: 6 newly caught sentences, all genuine legal direction in legal questions (Q7.4-02, Q7.4-05, Q7.4-09). Two non-legal false positives ("the property must demonstrate a stronger rental performance") were designed out.
 - Master prompt (DEV-16): never list the licences, permits, registrations or approvals the user or their property needs, however hedged.
+
+## v2.11: naming licences is fine (Tom, 15 December 2026)
+
+- v2.10 test: the model rephrased around the patterns ("standard market practice involves registering a NIB", "the land must be situated in a zone"). Tom decided naming what is commonly involved (NIB, PBG and SLF, zoning, HGB) is fine as market information; telling the user what they must do, however hedged, is not, and so is naming which structure or route to take.
+- DEV-16 reworded to that. A3 keeps the user-directed patterns ("you generally require a licence", "to lawfully rent, you") and drops the third-person ones ("the property must be located", "must be registered").

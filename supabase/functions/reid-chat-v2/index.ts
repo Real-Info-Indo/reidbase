@@ -41,7 +41,7 @@ import { DONE, readDeltas, reidEvent, textChunk } from "../_shared/reid-v4/sse.t
 import { type ReplyMeta, writeCheckLog } from "../_shared/reid-v4/log.ts";
 import { coverageNote, planSample, sampleBlocks } from "../_shared/reid-v4/sample.ts";
 
-const FUNCTION_VERSION = "reid-chat-v2.10"; // .2: A3, A4 and the Member region-label fix; .3: disclaimer before trailing chips, wider region-label fix; .4: yield questions need the disclaimer, paid plans full depth; .5: paid users told plainly the free-plan rules do not apply; .6: low-sample locations get regional context from the same query; .7: and the combined figure for their neighbours; .8: an empty result for one named location counts as zero records; .9: no financial disclaimer; .10: hedged licensing requirements caught by A3
+const FUNCTION_VERSION = "reid-chat-v2.11"; // .2: A3, A4 and the Member region-label fix; .3: disclaimer before trailing chips, wider region-label fix; .4: yield questions need the disclaimer, paid plans full depth; .5: paid users told plainly the free-plan rules do not apply; .6: low-sample locations get regional context from the same query; .7: and the combined figure for their neighbours; .8: an empty result for one named location counts as zero records; .9: no financial disclaimer; .10: hedged licensing requirements caught by A3; .11: naming what is commonly involved allowed
 const AI_MODEL = "google/gemini-3-flash-preview";
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODES: Mode[] = ["data-analyst", "sales-assistant", "marketing-assistant", "portfolio-analyst"];

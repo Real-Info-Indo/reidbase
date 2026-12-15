@@ -195,6 +195,25 @@ describe("A5: general-knowledge label (DEV-17)", () => {
     expect(r.records.find((x) => x.checkId === "A5")?.outcome).toBe("fixed");
   });
 
+  const twoParas = "As general information rather than REID data, a PT PMA is a limited liability company. As general information rather than REID data, it requires at least two shareholders. HGB is granted for 30 years, extendable to 80.\n\nA PT PMA needs a minimum paid-up capital of 10 billion IDR.\n\nWould you like HGB villa prices?";
+  const expected = "As general information rather than REID data, a PT PMA is a limited liability company. It requires at least two shareholders. HGB is granted for 30 years, extendable to 80.\n\nAs general information rather than REID data, a PT PMA needs a minimum paid-up capital of 10 billion IDR.\n\nWould you like HGB villa prices?";
+
+  it("labels once per paragraph, removing repeats, in the finished reply", () => {
+    const r = checkFinishedReply(twoParas, ctx());
+    expect(r.text).toBe(expected);
+    expect(r.records.filter((x) => x.checkId === "A5").length).toBeGreaterThan(0);
+  });
+
+  it.each([3, 11, 40])("labels once per paragraph while streaming (chunks of %i)", (size) => {
+    const { out } = streamThrough(twoParas, ctx(), size);
+    expect(out).toBe(expected);
+  });
+
+  it("gives each bullet its own label", () => {
+    const r = checkFinishedReply("* A PT PMA requires at least two shareholders.\n* The minimum paid-up capital is 10 billion IDR.\n\nWant prices?", ctx());
+    expect(r.text.match(/As general information rather than REID data/g)?.length).toBe(2);
+  });
+
   it("labels while streaming", () => {
     const { out } = streamThrough("A PT PMA requires at least two shareholders. More text here.", ctx(), 7);
     expect(out).toContain("As general information rather than REID data, a PT PMA requires at least two shareholders.");

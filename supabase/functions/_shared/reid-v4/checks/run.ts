@@ -12,7 +12,7 @@
 // Every live check is reported once per reply, pass or not, for the check log.
 
 import { applyProseFixes } from "./fixes.ts";
-import { applyDisclaimer, checkSentenceA3, DISCLAIMER, isDisclaimerSentence, labelGeneralKnowledge } from "./advice.ts";
+import { applyDisclaimer, checkSentenceA3, DISCLAIMER, applyGeneralLabel, isDisclaimerSentence } from "./advice.ts";
 import { runTextChecks } from "./text.ts";
 import { type Block, type ComponentEvent, checkBlock, ComponentLimiter, serialiseBlock } from "./components.ts";
 import {
@@ -112,26 +112,27 @@ interface SentenceResult {
   ambiguousD1?: string[];
   regionFixes: string[];
   disclaimerRemoved?: string;
-  /** A5: general-knowledge label added. */
+  /** A5: general-knowledge label added or a repeat removed. */
   generalLabel?: string;
+  /** A5: the paragraph carries the label after this sentence. */
+  labelled: boolean;
 }
 
 /** The per-sentence prose checks, in order: disclaimer (A4), Member region labels, D1, A3. */
-function checkSentence(s: string, ctx: DataContext): SentenceResult {
+function checkSentence(s: string, ctx: DataContext, paraLabelled = false): SentenceResult {
   const regionFixes: string[] = [];
-  if (ctx.disclaimer && isDisclaimerSentence(s)) return { text: "", regionFixes, disclaimerRemoved: s.trim() };
+  if (ctx.disclaimer && isDisclaimerSentence(s)) return { text: "", regionFixes, disclaimerRemoved: s.trim(), labelled: paraLabelled };
   let text = s;
   if (ctx.tier === "free") {
     const r = fixRegionLabels(text);
     if (r.changes.length) { text = r.text; regionFixes.push(...r.changes); }
   }
   const d1 = checkSentenceD1(text, ctx.tier);
-  if (d1.leak) return { text, stop: { id: "D1", findings: d1.findings }, regionFixes };
+  if (d1.leak) return { text, stop: { id: "D1", findings: d1.findings }, regionFixes, labelled: paraLabelled };
   const a3 = checkSentenceA3(text);
-  if (a3.length) return { text, stop: { id: "A3", findings: a3 }, regionFixes };
-  const a5 = labelGeneralKnowledge(text);
-  if (a5) text = a5.text;
-  return { text, ambiguousD1: d1.ambiguous ? d1.findings : undefined, regionFixes, generalLabel: a5?.finding };
+  if (a3.length) return { text, stop: { id: "A3", findings: a3 }, regionFixes, labelled: paraLabelled };
+  const a5 = applyGeneralLabel(text, paraLabelled);
+  return { text: a5.text, ambiguousD1: d1.ambiguous ? d1.findings : undefined, regionFixes, generalLabel: a5.finding, labelled: a5.labelled };
 }
 
 function parseBlock(lang: string, body: string): Block {
@@ -180,8 +181,10 @@ export function checkFinishedReply(reply: string, ctx: DataContext, opts: { stri
     const kept_lines = lines.map((line) => {
       if (line === "\n" || !line.trim()) return line;
       const sentences = line.match(/(?:[^.!?]|[.!?]+(?!["')\]]*(?:\s|$)))+(?:[.!?]+["')\]]*)?\s*|[.!?]+\s*/g) ?? [line];
+      let paraLabelled = false; // A5: one label per paragraph (a line)
       return sentences.map((s) => {
-        const c = checkSentence(s, ctx);
+        const c = checkSentence(s, ctx, paraLabelled);
+        paraLabelled = c.labelled;
         if (c.regionFixes.length) rec.add("D1", "fixed", c.regionFixes);
         if (c.generalLabel) rec.add("A5", "fixed", [c.generalLabel]);
         if (c.disclaimerRemoved !== undefined) return "";
@@ -216,6 +219,7 @@ export function checkFinishedReply(reply: string, ctx: DataContext, opts: { stri
  */
 export class StreamChecker {
   private buf = "";
+  private paraLabelled = false;
   private inBlock: { lang: string } | null = null;
   private emitted = "";
   private readonly rec = new Recorder();
@@ -310,7 +314,10 @@ export class StreamChecker {
   /** The sentence checks then the mechanical fixes on each sentence, then send. Returns false if the stream must stop. */
   private sendSentences(sentences: string[]): boolean {
     for (const s of sentences) {
-      const c = checkSentence(s, this.ctx);
+      // A5: the label covers the rest of its paragraph; a line break starts a new one.
+      if (/^\s*\n/.test(s)) this.paraLabelled = false;
+      const c = checkSentence(s, this.ctx, this.paraLabelled);
+      this.paraLabelled = /\n\s*$/.test(s) ? false : c.labelled;
       if (c.regionFixes.length) this.rec.add("D1", "fixed", c.regionFixes);
       if (c.generalLabel) this.rec.add("A5", "fixed", [c.generalLabel]);
       if (c.disclaimerRemoved !== undefined) {

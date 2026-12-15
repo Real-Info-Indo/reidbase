@@ -114,10 +114,35 @@ const LOWER_FIRST = /^(?:The|A|An|This|These|That|Its|It|Under|As|For|In|Since|E
 /** A5 on one sentence: the sentence with the label added, and a finding, or null if none is needed. */
 export function labelGeneralKnowledge(sentence: string): { text: string; finding: string } | null {
   if (GENERAL_MARK.test(sentence) || !LEGAL_FIGURES.some((re) => re.test(sentence))) return null;
-  // Insert after leading space, a list marker and a bold lead such as "**Capital Requirements:** ".
-  const lead = sentence.match(/^(\s*(?:[-*•]\s+|\d+\.\s+)?(?:\*\*[^*\n]{1,60}\*\*:?\s*)?)/)?.[1] ?? "";
+  if (!sentence.slice((sentence.match(LEAD)?.[1] ?? "").length).trim()) return null;
+  return { text: withLabel(sentence), finding: `labelled: "${sentence.trim().slice(0, 140)}"` };
+}
+
+const LEAD = /^(\s*(?:[-*•]\s+|\d+\.\s+)?(?:\*\*[^*\n]{1,60}\*\*:?\s*)?)/;
+const LABEL_AT_START = /^as\s+general\s+information\s+rather\s+than\s+REID\s+data,\s*/i;
+
+function withLabel(sentence: string): string {
+  const lead = sentence.match(LEAD)?.[1] ?? "";
   let rest = sentence.slice(lead.length);
-  if (!rest.trim()) return null;
   if (LOWER_FIRST.test(rest)) rest = rest[0].toLowerCase() + rest.slice(1);
-  return { text: `${lead}${GENERAL_LABEL}${rest}`, finding: `labelled: "${sentence.trim().slice(0, 140)}"` };
+  return `${lead}${GENERAL_LABEL}${rest}`;
+}
+
+/**
+ * A5 with paragraph scope (Tom, 15 December 2026): the label appears once per paragraph, on the first
+ * sentence that needs it. A later label in the same paragraph, written by the model, is removed.
+ * `labelled` says whether the paragraph carries the label after this sentence.
+ */
+export function applyGeneralLabel(sentence: string, paraLabelled: boolean): { text: string; labelled: boolean; finding?: string } {
+  const lead = sentence.match(LEAD)?.[1] ?? "";
+  const rest = sentence.slice(lead.length);
+  if (LABEL_AT_START.test(rest)) {
+    if (!paraLabelled) return { text: sentence, labelled: true };
+    const body = rest.replace(LABEL_AT_START, "");
+    return { text: lead + body.charAt(0).toUpperCase() + body.slice(1), labelled: true, finding: `repeat label removed: "${sentence.trim().slice(0, 140)}"` };
+  }
+  if (GENERAL_MARK.test(sentence)) return { text: sentence, labelled: true };
+  if (paraLabelled) return { text: sentence, labelled: true };
+  const r = labelGeneralKnowledge(sentence);
+  return r ? { text: r.text, labelled: true, finding: r.finding } : { text: sentence, labelled: false };
 }

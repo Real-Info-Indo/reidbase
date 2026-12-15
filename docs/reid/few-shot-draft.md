@@ -21,7 +21,7 @@ The example questions are deliberately not the eval questions (different places 
 2. **Written for a paid plan.** The block says so, so a Member (free) still gets the plan notice instead of copying example 2.
 3. **Prose only.** The examples leave out components and chips, so they do not compete with the component rules. The block says to add components as those rules require.
 4. **Figures marked as illustrations.** The block tells the model never to quote example figures as current data, so stale numbers cannot leak into answers when the data refreshes. Remove or re-verify the examples at each quarterly data update (manual 4.12).
-5. **Disclaimer and regulatory note** appear only where the master rules trigger them: example 1 (choosing between options) and example 5 (licensing).
+5. **No financial disclaimer** (Tom, 15 December 2026, DEV-15). The regulatory note appears only in example 5 (licensing).
 
 ## Figures to verify
 
@@ -53,8 +53,6 @@ For the 12 months to September 2026, North Badung recorded like-for-like median 
 On the rental side, North Badung averaged 55.9% occupancy, with average daily rates down 25.4% year-on-year as supply grew. Mengwi had the fastest rental supply growth on the island, up 26.6%, which is adding competition for nightly rates there.
 
 Interpretation: North Badung shows stronger price growth and an established rental base. Mengwi shows a faster sales pace alongside rapid growth in rental supply. Which of those matters more depends on your own priorities and holding period.
-
-REID provides market intelligence, not financial advice.
 
 Would you like to compare occupancy and ADR for a specific bedroom count in each region?
 
@@ -118,5 +116,5 @@ END EXAMPLE
 ## Not covered yet
 
 - **"Where should I buy with $X" yield questions (Q7.2-08).** A good example needs regional yield figures, and the only verified ones are the Bali-wide anchor (9.6%) and Tabanan (7.5% for leasehold villas). If you can supply regional gross yields for the 12 months to September 2026, I'll add one.
-- **Market-wide yield questions and the disclaimer.** The master prompt says to leave the disclaimer out when a reply only quotes a market-wide yield benchmark, but since v2.4 the classifier requires it for any yield question, which matches T5's expected answer. The two need reconciling before a yield example is written.
+- ~~Market-wide yield questions and the disclaimer.~~ Settled: REID no longer uses a financial disclaimer (DEV-15).
 - **Sales Assistant examples** for developer sizing (Q7.3-03) and segment targeting (Q7.3-07).

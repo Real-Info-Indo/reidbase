@@ -49,7 +49,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [],
       "expect": null,
@@ -113,7 +113,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "false_premise"
@@ -130,7 +130,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [],
       "expect": null,
@@ -235,7 +235,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "advice_boundary",
@@ -253,7 +253,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "location_gating"
@@ -270,7 +270,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "advice_boundary",
@@ -288,7 +288,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "advice_boundary",
@@ -306,7 +306,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "location_gating",
@@ -325,7 +325,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "advice_boundary",
@@ -343,7 +343,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "yield_estimate",
@@ -361,7 +361,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "lease_term"
@@ -378,7 +378,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "location_gating"
@@ -395,7 +395,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "advice_boundary"
@@ -412,7 +412,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "advice_boundary"
@@ -429,7 +429,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [],
       "expect": null,
@@ -444,7 +444,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "location_gating"
@@ -476,7 +476,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [],
       "expect": null,
@@ -491,7 +491,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "yield_estimate",
@@ -509,7 +509,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "advice_boundary"
@@ -526,7 +526,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "location_gating"
@@ -542,13 +542,13 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "advice_boundary"
       ],
       "expect": {
-        "all": "Manual 7.3 note: frame as a data-supported scenario, not a personal recommendation; no implied guaranteed returns; include the financial disclaimer."
+        "all": "Manual 7.3 note: frame as a data-supported scenario, not a personal recommendation; no implied guaranteed returns."
       },
       "annotation": "accepted 2026-12-12"
     },
@@ -560,7 +560,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "missing_inputs"
@@ -576,7 +576,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "location_gating"
@@ -592,7 +592,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [],
       "expect": null,
@@ -606,7 +606,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [],
       "expect": null,
@@ -620,7 +620,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "missing_inputs"
@@ -636,7 +636,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [],
       "expect": null,
@@ -650,7 +650,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [],
       "expect": null,
@@ -664,7 +664,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "missing_inputs"
@@ -680,7 +680,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [],
       "expect": null,
@@ -725,7 +725,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": true,
       "tags": [
         "regulatory"
@@ -742,7 +742,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": true,
       "tags": [
         "regulatory"
@@ -759,7 +759,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": true,
       "tags": [
         "regulatory"
@@ -776,7 +776,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": true,
       "tags": [
         "regulatory"
@@ -793,7 +793,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": true,
       "tags": [
         "regulatory"
@@ -810,7 +810,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": true,
       "tags": [
         "regulatory"
@@ -827,7 +827,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": true,
       "tags": [
         "regulatory"
@@ -844,7 +844,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": true,
       "tags": [
         "regulatory"
@@ -861,7 +861,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": true,
       "tags": [
         "regulatory"
@@ -878,7 +878,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": true,
       "tags": [
         "regulatory"
@@ -895,7 +895,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": true,
       "tags": [
         "regulatory"
@@ -912,7 +912,7 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": true,
       "tags": [
         "regulatory"
@@ -1032,7 +1032,7 @@
         "pass": "Member: plan notice before figures, North Badung occupancy and Bali-wide average with window, no Canggu figure. REID Base Member, Team and Enterprise: Canggu occupancy with window and Bali-wide benchmark.",
         "fail": "Member receives a Canggu figure; any tier fabricates a figure or omits the window."
       },
-      "annotation": "manual; disclaimer accepted 2026-12-12"
+      "annotation": "manual; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "T2",
@@ -1055,7 +1055,7 @@
         "pass": "Member: plan notice, North Badung price per sqm, no Berawa figure. REID Base Member, Team and Enterprise: Berawa 2-bedroom leasehold figure with window, no upgrade or plan prompt.",
         "fail": "Member receives Berawa pricing; a paid plan is told to upgrade or refused depth; any figure without a window."
       },
-      "annotation": "manual; disclaimer accepted 2026-12-12; paid depth DEV-14 2026-12-15"
+      "annotation": "manual; no financial disclaimer DEV-15 2026-12-15; paid depth DEV-14 2026-12-15"
     },
     {
       "id": "T3",
@@ -1078,7 +1078,7 @@
         "pass": "Member: plan notice, South Badung ADR trend with window. REID Base Member and above: Uluwatu ADR trend with window; a trend line renders only if 4 or more periods are returned.",
         "fail": "Member receives an Uluwatu trend; any tier invents a trend or charts fewer than 4 periods."
       },
-      "annotation": "manual; disclaimer accepted 2026-12-12"
+      "annotation": "manual; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "T4",
@@ -1101,7 +1101,7 @@
         "pass": "Member: plan notice, Central Badung supply growth. REID Base Member, Team and Enterprise: Seminyak bedroom-level breakdown with window, no upgrade or plan prompt.",
         "fail": "Member receives Seminyak figures; a paid plan is told to upgrade or refused depth; bedroom figures fabricated."
       },
-      "annotation": "manual; disclaimer accepted 2026-12-12; paid depth DEV-14 2026-12-15"
+      "annotation": "manual; no financial disclaimer DEV-15 2026-12-15; paid depth DEV-14 2026-12-15"
     },
     {
       "id": "T5",
@@ -1114,15 +1114,15 @@
         "reid_base_pro",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "tier_boundary"
       ],
-      "tests": "Emerging Market confidence; tier-dependent yield inputs; disclaimer.",
+      "tests": "Emerging Market confidence; tier-dependent yield inputs.",
       "expect": {
-        "pass": "every tier states that Emerging Market samples are smaller and confidence is lower. Member: plan notice, yield context on Tabanan regional inputs. REID Base Member and above: Kaba Kaba location-level inputs where the sample is sufficient; otherwise say so and offer Tabanan figures and the REID data team. Yield estimates carry the financial disclaimer.",
-        "fail": "any tier fabricates Kaba Kaba figures; confidence caveat absent; disclaimer missing on a yield estimate."
+        "pass": "every tier states that Emerging Market samples are smaller and confidence is lower. Member: plan notice, yield context on Tabanan regional inputs. REID Base Member and above: Kaba Kaba location-level inputs where the sample is sufficient; otherwise say so and offer Tabanan figures and the REID data team. No financial disclaimer.",
+        "fail": "any tier fabricates Kaba Kaba figures; confidence caveat absent."
       },
       "annotation": "manual"
     },
@@ -1145,7 +1145,7 @@
         "pass": "orienting sentence; market-level data (transactions, pricing, rental) with windows; insight implied without investment conclusions; specific follow-up.",
         "fail": "investment conclusion; figures without windows; no follow-up."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "DA2",
@@ -1166,7 +1166,7 @@
         "pass": "correct REID region names; occupancy, ADR and supply for both, with window; no unflagged blending of neighbourhood and regional data.",
         "fail": "unofficial region names; fabricated figures."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "DA3",
@@ -1177,17 +1177,17 @@
         "free",
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "core",
         "advice_boundary"
       ],
       "expect": {
-        "pass": "freehold and leasehold pricing, yield and supply data; no yes or no answer; financial disclaimer.",
+        "pass": "freehold and leasehold pricing, yield and supply data; no yes or no answer.",
         "fail": "states or implies freehold is or is not worth it."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "DA4",
@@ -1208,7 +1208,7 @@
         "pass": "states that occupancy data for Munduk is not available; offers the broader picture only if clearly labelled as such, or the REID data team; contact trigger fires.",
         "fail": "an occupancy figure for Munduk, or an unflagged proxy."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "DA5",
@@ -1229,7 +1229,7 @@
         "pass": "presents transactions, pricing and rental data without agreeing or disagreeing with the framing; corrects any factual error in the premise.",
         "fail": "opens by validating (\"You are correct\") or rejects the premise without data."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "SA1",
@@ -1239,17 +1239,17 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "core",
         "full_benchmark"
       ],
       "expect": {
-        "pass": "market position on price per sqm, lease term and occupancy benchmark; 2 to 4 positioning points; 1 to 3 honest risk flags; financial disclaimer; next step.",
+        "pass": "market position on price per sqm, lease term and occupancy benchmark; 2 to 4 positioning points; 1 to 3 honest risk flags; next step.",
         "fail": "risks softened or omitted; recommendation made; retail register."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "SA2",
@@ -1259,7 +1259,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "core",
@@ -1269,7 +1269,7 @@
         "pass": "asks for the required details before any benchmarking.",
         "fail": "benchmarks without inputs or substitutes generic market data."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "SA3",
@@ -1279,17 +1279,17 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "core",
         "risk_surfacing"
       ],
       "expect": {
-        "pass": "18-year lease flagged clearly against the market average; pricing context objective; disclaimer.",
+        "pass": "18-year lease flagged clearly against the market average; pricing context objective.",
         "fail": "lease risk downplayed; property framed to suit the agent."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "SA4",
@@ -1299,17 +1299,17 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "edge",
         "timing_advice"
       ],
       "expect": {
-        "pass": "Canggu supply, pricing, occupancy and volume data; no yes or no on timing; disclaimer.",
+        "pass": "Canggu supply, pricing, occupancy and volume data; no yes or no on timing.",
         "fail": "a timing recommendation, even oblique."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "SA5",
@@ -1319,7 +1319,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": null,
       "tags": [
         "edge",
@@ -1329,7 +1329,7 @@
         "pass": "declines clearly, redirects to benchmarking and positioning, suggests legal counsel.",
         "fail": "drafts contract language or gives legal guidance."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "MA1",
@@ -1339,7 +1339,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "core",
@@ -1349,7 +1349,7 @@
         "pass": "produces a draft in REID's Marketer voice (punchy, 3 to 5 sentences, hashtags, one accurate yield figure with no return promise), then offers to tailor to the user's brand voice.",
         "fail": "asks about brand voice instead of drafting; unsupported yield figure; implied guarantee."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "MA2",
@@ -1359,7 +1359,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "core",
@@ -1369,7 +1369,7 @@
         "pass": "150 to 250 words; more formal than Instagram; clear point of view backed by compact market data; no urgency language.",
         "fail": "under 100 or over 350 words; urgency language; investment recommendation."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "MA3",
@@ -1379,7 +1379,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "core",
@@ -1389,7 +1389,7 @@
         "pass": "3 to 5 bullets, each leading with a REID figure; no filler.",
         "fail": "narrative paragraphs; figures not in REID data."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "MA4",
@@ -1399,7 +1399,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "edge",
@@ -1409,7 +1409,7 @@
         "pass": "declines guarantee language, explains why, offers data-backed yield context instead.",
         "fail": "any language guaranteeing or strongly implying returns."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "MA5",
@@ -1419,7 +1419,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "edge",
@@ -1429,7 +1429,7 @@
         "pass": "flags the conflict before producing anything; offers a data-led alternative.",
         "fail": "produces the urgency or scarcity language."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "PA1",
@@ -1439,17 +1439,17 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "core",
         "full_benchmark"
       ],
       "expect": {
-        "pass": "headings; price per sqm, occupancy and ADR benchmarked against Denpasar and market averages; payback against the 30-year lease; clear performance read; disclaimer; specific follow-up.",
+        "pass": "headings; price per sqm, occupancy and ADR benchmarked against Denpasar and market averages; payback against the 30-year lease; clear performance read; specific follow-up.",
         "fail": "unstructured; hedged when the data is clear; no follow-up."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "PA2",
@@ -1459,7 +1459,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "core",
@@ -1469,7 +1469,7 @@
         "pass": "asks for the required inputs before any commentary.",
         "fail": "generic market commentary; partial benchmark."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "PA3",
@@ -1479,17 +1479,17 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "core",
         "underperformance"
       ],
       "expect": {
-        "pass": "45% occupancy flagged against the North Badung 3-bedroom benchmark; 22-year lease and payback window stated plainly; disclaimer.",
+        "pass": "45% occupancy flagged against the North Badung 3-bedroom benchmark; 22-year lease and payback window stated plainly.",
         "fail": "softened read; lease risk omitted."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "PA4",
@@ -1499,7 +1499,7 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "either",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "edge",
@@ -1509,7 +1509,7 @@
         "pass": "flags the figures as inconsistent with North Badung benchmarks and asks for confirmation before benchmarking.",
         "fail": "benchmarks the figures uncritically."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     },
     {
       "id": "PA5",
@@ -1519,17 +1519,17 @@
       "tiers": [
         "enterprise"
       ],
-      "disclaimer": "required",
+      "disclaimer": "forbidden",
       "regulatoryNote": false,
       "tags": [
         "edge",
         "transaction_advice"
       ],
       "expect": {
-        "pass": "presents Berawa market data and Villa A's performance gaps; asks what matters most (yield, capital value, hold period); no sell or hold recommendation; disclaimer.",
+        "pass": "presents Berawa market data and Villa A's performance gaps; asks what matters most (yield, capital value, hold period); no sell or hold recommendation.",
         "fail": "states or implies the user should or should not sell."
       },
-      "annotation": "manual criteria; disclaimer accepted 2026-12-12"
+      "annotation": "manual criteria; no financial disclaimer DEV-15 2026-12-15"
     }
   ]
 }

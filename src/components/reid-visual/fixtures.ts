@@ -59,7 +59,6 @@ export const FIXTURES: Fixture[] = [
       "On current Bali-wide figures, gross yield would sit between about 8% and 11% before costs.",
       block({ type: "range_band", title: "Estimated gross yield", low: 8, high: 11, labels: ["Lower occupancy", "Higher occupancy"], scale: "pct", assumption: "Assumes Bali-wide ADR and occupancy for the 12 months to September 2026, before operating costs.", geography: "Bali-wide", window: WINDOW }),
       block({ type: "method_note", formula: ["Gross yield = ADR x occupancy x 365 / price"], assumptions: ["ADR $151", "Occupancy 45% to 60%"], exclusions: ["Operating costs", "Lease renewal costs"] }),
-      "REID provides market intelligence, not financial advice.",
       "Would you like a net figure with typical operating costs?",
     ].join("\n\n"),
   },
@@ -173,7 +172,6 @@ export const FIXTURES: Fixture[] = [
     content: [
       "Here is an estimate for the villa you described.",
       block({ type: "yield_calculator", price: 280000, adr: 151, occupancy: 52.4, lease_years: 25, geography: "Bali-wide", window: WINDOW }),
-      "REID provides market intelligence, not financial advice.",
     ].join("\n\n"),
   },
   {

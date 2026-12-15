@@ -116,7 +116,8 @@ describe("Tom's decisions on live rules (12 December 2026)", () => {
     for (const mode of MODES) {
       const t = enterprise(mode);
       expect(t).toContain("Exception: when the user's message includes [WEBSITE CONTENT FROM LINKS]");
-      expect(t).toContain("Treat it as a specific property benchmark, so the financial disclaimer applies. Do not refuse these requests.");
+      expect(t).toContain("Treat it as a specific property benchmark. Do not refuse these requests.");
+      expect(t).not.toContain("include \"REID provides market intelligence"); // DEV-15: no financial disclaimer
       // The exception sits right after the rule it qualifies.
       expect(t.indexOf("Exception: when the user's message includes")).toBeGreaterThan(t.indexOf("Do not open any other response with this line."));
     }

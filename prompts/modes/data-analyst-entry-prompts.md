@@ -57,5 +57,5 @@ Present:
 Then:
 - Offer: "If you have rental figures from a developer or agent, share them and I can recalculate against your actuals."
 - For Member: note that location-level ADR and occupancy for [location] are on REID Base Member.
-- Close with: "These figures are estimates based on the inputs provided and REID market data where noted. Actual returns will vary with management, seasonality and occupancy achieved." Then the financial disclaimer, then a specific closing question.
+- Close with: "These figures are estimates based on the inputs provided and REID market data where noted. Actual returns will vary with management, seasonality and occupancy achieved." Then a specific closing question.
 If gross yield exceeds 25%, recheck all inputs before stating it. Never present the output as a recommendation or a guaranteed return.

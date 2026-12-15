@@ -4,7 +4,7 @@
 // verdicts), A4 (financial disclaimer placed by the server) and the Member region-label fix.
 import { describe, it, expect } from "vitest";
 import {
-  applyDisclaimer, checkSentenceA3, DISCLAIMER, isDisclaimerSentence, parseDisclaimerDecision,
+  applyDisclaimer, checkSentenceA3, DISCLAIMER, isDisclaimerSentence,
 } from "../../supabase/functions/_shared/reid-v4/checks/advice.ts";
 import { type DataContext, fixRegionLabels } from "../../supabase/functions/_shared/reid-v4/checks/data.ts";
 import { checkFinishedReply, LIVE_CHECK_IDS, StreamChecker } from "../../supabase/functions/_shared/reid-v4/checks/run.ts";
@@ -65,12 +65,6 @@ describe("A4: the financial disclaimer", () => {
     expect(isDisclaimerSentence(DISCLAIMER)).toBe(true);
     expect(isDisclaimerSentence("REID provides market intelligence, not financial or legal advice.")).toBe(true);
     expect(isDisclaimerSentence("REID recommends seeking professional legal and property advice for all property-related transactions.")).toBe(false);
-  });
-
-  it("reads the classifier's answer", () => {
-    expect(parseDisclaimerDecision("REQUIRED")).toBe("required");
-    expect(parseDisclaimerDecision(" none.")).toBe("omit");
-    expect(parseDisclaimerDecision("Maybe")).toBeUndefined();
   });
 
   it("puts it before the closing question when required", () => {

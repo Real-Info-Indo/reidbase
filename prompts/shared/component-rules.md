@@ -6,7 +6,7 @@ Every substantive reply has five parts, in this order:
 1. Orienting sentence (required): one sentence in the mode's voice acknowledging the question. No data point, header or restated inputs.
 2. Direct answer (required): the headline finding in 1 to 3 short sentences. A single figure stays in prose with no component.
 3. Components (optional): up to two, at most one of them a chart. For a Member (free) user asking about a neighbourhood, the plan chip sits here, above any figures.
-4. Context and interpretation (optional): what the figures mean, in plain language, labelled as interpretation. The financial disclaimer and regulatory note only where the master rules trigger them.
+4. Context and interpretation (optional): what the figures mean, in plain language, labelled as interpretation. The regulatory note only where the master rules trigger it. No financial disclaimer (Tom, 15 December 2026).
 5. Follow-up (required): one specific closing question in prose, plus up to three follow-up chips.
 
 The reply must stand without its components. If every component were removed, parts 1, 2, 4 and 5 must still read as a complete answer. Components show; the prose answers.

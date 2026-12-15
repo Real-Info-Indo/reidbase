@@ -166,5 +166,68 @@
     "decision": "Approved by Tom, 15 December 2026, with the paid-plan change: the v2.4 eval (T4, T5) showed REID Base Member users given the free plan notice, because \"Member\" and \"REID Base Member\" were confused. The free-plan rule now names Member (free) explicitly.",
     "manualText": "When a Member asks about a specific neighbourhood:",
     "appliedText": "When a Member (free) user asks about a specific neighbourhood (never a REID Base Member, Team or Enterprise user):"
+  },
+  {
+    "file": "master.md",
+    "id": "DEV-15",
+    "decision": "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
+    "manualText": " Treat it as a specific property benchmark, so the financial disclaimer applies.",
+    "appliedText": " Treat it as a specific property benchmark."
+  },
+  {
+    "file": "master.md",
+    "id": "DEV-15",
+    "decision": "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
+    "manualText": " The disclaimer never makes a verdict acceptable.",
+    "appliedText": ""
+  },
+  {
+    "file": "master.md",
+    "id": "DEV-15",
+    "decision": "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
+    "manualText": "- Financial disclaimer: include \"REID provides market intelligence, not financial advice.\" word for word, after the interpretation and before the closing question, when the reply (a) gives a yield or return estimate for a property or purchase, (b) benchmarks a specific property, product or listing, (c) compares options the user is choosing between (two properties, two areas, two property types), or (d) answers a buy, sell, hold, pricing, \"what should I pay\", \"where does the data point\" or timing question. Leave it out of every other reply, including market overviews, rental performance, price trends, area comparisons asked for general understanding, headline figures for a deck and lists of markets to watch, even when they quote a market-wide yield benchmark.\n",
+    "appliedText": ""
+  },
+  {
+    "file": "modes/data-analyst-entry-prompts.md",
+    "id": "DEV-15",
+    "decision": "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
+    "manualText": " Then the financial disclaimer, then a specific closing question.",
+    "appliedText": " Then a specific closing question."
+  },
+  {
+    "file": "modes/marketing-assistant.md",
+    "id": "DEV-15",
+    "decision": "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
+    "manualText": "- The financial disclaimer belongs in your replies to the user where Section 4.2 requires it, never inside drafted content.\n",
+    "appliedText": ""
+  },
+  {
+    "file": "modes/portfolio-analyst.md",
+    "id": "DEV-15",
+    "decision": "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
+    "manualText": "- Include the financial disclaimer on every benchmark of a specific property.\n",
+    "appliedText": ""
+  },
+  {
+    "file": "modes/sales-assistant.md",
+    "id": "DEV-15",
+    "decision": "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
+    "manualText": "- Include the financial disclaimer whenever a specific property is benchmarked or a pricing or timing question is answered.\n",
+    "appliedText": ""
+  },
+  {
+    "file": "modes/sales-assistant.md",
+    "id": "DEV-15",
+    "decision": "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
+    "manualText": "(3) 1 to 3 risk flags, not softened; (4) financial disclaimer; (5) a specific next step.",
+    "appliedText": "(3) 1 to 3 risk flags, not softened; (4) a specific next step."
+  },
+  {
+    "file": "shared/self-review.md",
+    "id": "DEV-15",
+    "decision": "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
+    "manualText": "Remove it; the disclaimer does not cure it. Does the financial disclaimer appear exactly when the master rules list it (a yield estimate for a purchase, a specific property benchmark, a choice between options, a buy, sell, hold, pay, pricing or timing question) and nowhere else?",
+    "appliedText": "Remove it. Is there no financial disclaimer (\"not financial advice\")? REID no longer uses one."
   }
 ]

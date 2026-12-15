@@ -89,3 +89,11 @@ Locations in the Other region (for example Munduk, Amed, Lovina) get no figures:
 
 - Live test of v2.7: Kuta 2-bed returned no rows, so the reply took the sql_failed path and quoted written market intelligence without saying the data was missing. An empty result (no error) for one named REID location now counts as zero records: the combined and regional queries run, and the reply goes down the data path.
 - Found in the same test: `reid_response_checks` does not exist on the live database, so check results only reach the function logs. The migration needs applying before the v2 flag goes on.
+
+## v2.9: no financial disclaimer (Tom, 15 December 2026, DEV-15)
+
+- "REID provides market intelligence, not financial advice." is removed from every reply in every mode. The only disclaimer kept is the regulatory note ("REID recommends seeking professional legal and property advice for all property-related transactions.") on legal, licensing, ownership, zoning, compliance and development questions.
+- Prompts: DEV-15 deviations in extract-prompts.mjs (master, self-review, all four modes, entry prompts); component-rules.md edited directly.
+- Code: the disclaimer classifier call is gone (one fewer model call per reply). A4 now removes any disclaimer the model writes.
+- Evals: every question is now `disclaimer: "forbidden"`; grader G3 fails any financial disclaimer.
+- The no-advice rule (A3, G3) is unchanged.

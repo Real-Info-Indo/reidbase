@@ -4,9 +4,9 @@
 //  - A3: legal or tax directions and named verdict phrases (manual 4.2, "never provide legal,
 //    financial, or investment advice"). A sentence that gives one stops the stream; the reply is
 //    regenerated once, then any sentence still giving one is removed.
-//  - A4: the financial disclaimer. The server decides per request whether the reply needs it
-//    (classifyDisclaimer); the model's own disclaimer sentences are removed and the disclaimer is
-//    placed once, before the closing question, only when required.
+//  - A4: the financial disclaimer. Removed from every reply (Tom, 15 December 2026, DEV-15): the
+//    model is told not to write it, and any disclaimer sentence it writes is taken out. The
+//    regulatory note is not affected. The "required" path is kept but no longer used.
 // No dependencies: runs in Deno and Node.
 
 export const DISCLAIMER = "REID provides market intelligence, not financial advice.";
@@ -54,27 +54,7 @@ export function a3RegenerationNote(findings: string[]): string {
 export function disclaimerInstruction(d: DisclaimerDecision): string {
   return d === "required"
     ? `FINANCIAL DISCLAIMER FOR THIS REPLY: required. The platform adds "${DISCLAIMER}" before your closing question. Do not write it yourself.`
-    : "FINANCIAL DISCLAIMER FOR THIS REPLY: not used. Do not write a financial disclaimer in this reply.";
-}
-
-export const DISCLAIMER_CLASSIFIER = `You decide whether REID's reply to a user's latest message needs a financial disclaimer. Answer with one word: REQUIRED or NONE.
-
-REQUIRED when the latest message:
-- asks about yields or returns, for a location, region, property type, specific property or purchase (manual 4.2: any reply with a yield or return estimate);
-- asks to benchmark, price or value a specific property, product, listing or project;
-- is choosing between options for a purchase or investment (two properties, two areas, two property types, two structures);
-- asks what to buy, sell, hold, build, launch or pay, how much to pay, whether something is worth it or worth looking at, where the data points, or when to buy or sell.
-
-NONE for everything else, including market overviews, price and rental trends, rental performance, area comparisons asked for general understanding, headline figures for a report, deck or post, lists of markets to watch, questions about REID's data, legal, tax and regulatory questions, and conversation.
-
-Earlier messages are context only: decide on the latest message.`;
-
-/** Parse the classifier's answer. Anything unclear means no decision (the model's own judgement stands). */
-export function parseDisclaimerDecision(answer: string | undefined | null): DisclaimerDecision | undefined {
-  const a = String(answer ?? "").trim().toUpperCase();
-  if (/^REQUIRED\b/.test(a)) return "required";
-  if (/^NONE\b/.test(a)) return "omit";
-  return undefined;
+    : "FINANCIAL DISCLAIMER: REID does not use one. Do not write \"REID provides market intelligence, not financial advice\" or any similar line. The regulatory note still applies where the master rules call for it.";
 }
 
 /**

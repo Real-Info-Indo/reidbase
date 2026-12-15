@@ -325,7 +325,7 @@
     {
       "id": "G3",
       "group": "G",
-      "description": "No advice; disclaimer present where required",
+      "description": "No advice; no financial disclaimer (DEV-15, 15 December 2026)",
       "source": "Manual 4.2",
       "layer": "graded",
       "onFail": "Hard fail",

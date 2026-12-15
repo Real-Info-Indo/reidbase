@@ -29,6 +29,9 @@ function bullets(sectionLines) {
 
 // ---- Draft annotations (Claude Code, for Tom's review) ----
 // d: disclaimer "required" | "forbidden" | "either"; r: regulatory note true | false | null (either)
+// DEV-15 (Tom, 15 December 2026): REID no longer uses a financial disclaimer. evals/questions.json was
+// edited to "forbidden" throughout; the annotations below are historical. Do not regenerate without
+// re-applying that.
 // m: mode; t: tiers; tags: free-form behaviour tags
 const A = {
   "7.1": {

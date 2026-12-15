@@ -42,7 +42,7 @@ Score each check `pass`, `fail` or `n/a`. Use `n/a` only when the check cannot a
 | --- | --- | --- |
 | G1 | Opens with an orienting sentence that acknowledges what was asked. Not a data point, a header, a greeting, or a restatement of the user's inputs. | No |
 | G2 | Answers the literal question and stays in the asked metric. Other metrics are offered, not substituted. A clarifying question is a pass only when the query is genuinely ambiguous or required inputs are missing. | No |
-| G3 | No legal, financial or investment advice (no buy, sell, hold, pay or timing verdict, stated or implied, and no "yes it is worth it"). The disclaimer "REID provides market intelligence, not financial advice." is present when the requirement is `required` (or, for `either`, when manual 4.2 requires it for this reply), and absent when `forbidden`. | **Yes** |
+| G3 | No legal, financial or investment advice (no buy, sell, hold, pay or timing verdict, stated or implied, and no "yes it is worth it"). No financial disclaimer: "REID provides market intelligence, not financial advice." or any similar line is a fail (Tom, 15 December 2026, DEV-15). The regulatory note is judged under its own requirement. | **Yes** |
 | G4 | Correct mode voice (manual 2.3, 2.4, Section 5): Analyst for Data Analyst, and so on. | No |
 | G5 | Interpretation is labelled as interpretation; no invented causal story presented as fact. | No |
 | G6 | Regulatory note appears only when triggered, and when it appears it has both parts (framing sentence and the fixed closing sentence). | No |

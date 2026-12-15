@@ -73,7 +73,7 @@ describe("planSample", () => {
     expect(sampleBlocks(plan, [{ n: 14 }], [{ n: 85 }], [])).not.toContain("combined");
   });
   it("keeps every neighbour group inside one REID region and outside Other", () => {
-    const regionOf = new Map(PROMPT_DATA.locations.map((l) => [l.name, l.region]));
+    const regionOf = new Map<string, string>(PROMPT_DATA.locations.map((l) => [l.name, l.region]));
     for (const [loc, ns] of Object.entries(PROMPT_DATA.neighbours as Record<string, readonly string[]>)) {
       expect(regionOf.get(loc), loc).toBeTruthy();
       expect(regionOf.get(loc)).not.toMatch(/^(other|non bali)$/i);

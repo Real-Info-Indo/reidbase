@@ -34,8 +34,8 @@ Every figure comes from a live v2 reply that passed the grader's fabrication and
 | Months of inventory: Mengwi 30, North Badung 40 | 1 | Q7.2-03 and Q7.2-01 free, run v2-fixes; Q7.2-13 enterprise, run v2 |
 | North Badung occupancy 55.9%; ADR down 25.4% year-on-year | 1 | Q7.2-14 enterprise and DA2 free, run v2 |
 | Mengwi rental supply growth 26.6%, highest on the island | 1 | Q7.2-05 enterprise, run v2-fixes |
-| Nyanyi, combined and Tabanan villa asking prices and listing counts ([N1] to [N3], [P1] to [P3]) | 2 | To fill from Lovable's query (rewritten 15 December 2026: the first draft wrongly claimed Nyanyi had too little data overall) |
-| Kuta, Legian and Seminyak combined 2-bed median $260k, range $214k to $318k; Central Badung median [P4] | 4 | Live v2.8 reply, 15 December 2026; to verify with Lovable's query (rewritten: the first draft wrongly claimed Seseh had too little data) |
+| Nyanyi 7 villa listings; Nyanyi, Kedungu and Kaba Kaba median $511k across 38 (P25 $227k, P75 $865k); Tabanan median $552k across 65; six months to September 2026 | 2 | Lovable query B1, 15 December 2026 (available villas, scrape date in the last six months) |
+| Kuta, Legian and Seminyak 2-bed median $260k (P25 $206k, P75 $321k), 29 listings, 26 of them Seminyak; Kuta 1 listing | 4 | Lovable query B2, 15 December 2026 (2-bed villas, scrape date in the last 12 months). The live v2.8 reply's $260k matched; its range ($214k to $318k) came from slightly different filters |
 
 ## The examples block
 
@@ -58,15 +58,15 @@ Would you like to compare occupancy and ADR for a specific bedroom count in each
 
 END EXAMPLE
 
-EXAMPLE 2: Data Analyst: A thin sample, with neighbouring and regional context
+EXAMPLE 2: Data Analyst: An Emerging Market with too few listings
 
 User: What are villas in Nyanyi listed at right now?
 
-REID: Nyanyi (Tabanan) is one of the Emerging Markets REID tracks, and it has had [N1] villa listings over the last six months, so confidence in a Nyanyi-only figure is lower than for established locations.
+REID: Nyanyi (Tabanan) is one of the Emerging Markets REID tracks, and it has had only 7 villa listings over the last six months, too few for a reliable Nyanyi figure on its own.
 
-Over the six months to [MONTH], the median Nyanyi villa asking price was [P1], based on [N1] listings. For a broader read, Nyanyi, Kedungu and Kaba Kaba combined had a median of [P2] across [N2] listings, and the Tabanan median was [P3] across [N3] listings.
+Over the six months to September 2026, Nyanyi, Kedungu and Kaba Kaba combined had a median villa asking price of $511k across 38 listings, with half between $227k and $865k. Across Tabanan, the median was $552k across 65 listings.
 
-Interpretation: the Nyanyi figure rests on a small number of listings, so a few properties can move it noticeably. The combined and Tabanan figures show where it sits against the wider area.
+Interpretation: these are neighbouring and regional figures, not a Nyanyi price, and the wide range reflects a mix of compact villas and much larger estates. As an Emerging Market, the area has smaller samples, so confidence is lower than for established locations.
 
 Would you like the same comparison for a specific bedroom count?
 
@@ -90,7 +90,7 @@ User: What do 2-bedroom villas in Kuta go for?
 
 REID: Kuta (Central Badung) has very few 2-bedroom villa listings in the recent data, so there isn't enough Kuta data for a reliable read on its own.
 
-For a useful benchmark, Kuta, Legian and Seminyak combined had a median 2-bedroom villa asking price of $260k over the 12 months to [MONTH], with half of listings between $214k and $318k. Seminyak holds most of those listings, so the combined figure leans towards Seminyak. Across Central Badung, the median was [P4].
+For a useful benchmark, Kuta, Legian and Seminyak combined had a median 2-bedroom villa asking price of $260k over the 12 months to September 2026, with half of listings between $206k and $321k. Seminyak holds 26 of those 29 listings, so the combined figure is close to Seminyak's own.
 
 Interpretation: these are neighbouring and regional figures, not a Kuta price. Kuta's older, completed stock may sit differently from them.
 
@@ -114,6 +114,8 @@ END EXAMPLE
 ```
 
 ## Not covered yet
+
+- **A location between 10 and 29 records** (own figure with its sample size, then context). Nyanyi turned out to have 7 listings, so example 2 now shows the below-10 case. A 10 to 29 example needs one more count, for example Kedungu or Kaba Kaba villa asking prices.
 
 - **"Where should I buy with $X" yield questions (Q7.2-08).** A good example needs regional yield figures, and the only verified ones are the Bali-wide anchor (9.6%) and Tabanan (7.5% for leasehold villas). If you can supply regional gross yields for the 12 months to September 2026, I'll add one.
 - ~~Market-wide yield questions and the disclaimer.~~ Settled: REID no longer uses a financial disclaimer (DEV-15).

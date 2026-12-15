@@ -24,6 +24,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { moderateMessage } from "../_shared/moderation.ts";
 import { RAG_CONTENT } from "../_shared/rag-content.ts";
 import { ANALYTICAL_SQL_PROMPT, CLASSIFIER_PROMPT } from "../_shared/schema.ts";
+
+// Relative periods anchor to the data, not to an assumed current year (v2.11, after "this year" in
+// Uluwatu came back as 2025). v2 only: the live chat-* functions share ANALYTICAL_SQL_PROMPT.
+const RELATIVE_PERIODS = `RELATIVE PERIODS: never assume the current year. "This year", "year to date", "so far this year", "last year" and "since last year" are relative to the most recent date in the table queried. "This year" means the calendar year of that date, for example:
+  WHERE RIGHT(date, 2) = (SELECT TO_CHAR(MAX(TO_DATE(date, 'Mon/YY')), 'YY') FROM reid_rentals)
+"Last year" is the calendar year before it. Never write a literal year such as '/25' or 2025 unless the user named that year.`;
+const SQL_PROMPT = `${ANALYTICAL_SQL_PROMPT}\n\n${RELATIVE_PERIODS}`;
 import {
   buildFolderMemory, buildPersonalisationBlock, buildUserMemory, corsHeaders, resolveVerifiedTier, scrapeUrlsFromMessage,
 } from "../_shared/utils.ts";
@@ -41,7 +48,7 @@ import { DONE, readDeltas, reidEvent, textChunk } from "../_shared/reid-v4/sse.t
 import { type ReplyMeta, writeCheckLog } from "../_shared/reid-v4/log.ts";
 import { coverageNote, planSample, sampleBlocks } from "../_shared/reid-v4/sample.ts";
 
-const FUNCTION_VERSION = "reid-chat-v2.11"; // .2: A3, A4 and the Member region-label fix; .3: disclaimer before trailing chips, wider region-label fix; .4: yield questions need the disclaimer, paid plans full depth; .5: paid users told plainly the free-plan rules do not apply; .6: low-sample locations get regional context from the same query; .7: and the combined figure for their neighbours; .8: an empty result for one named location counts as zero records; .9: no financial disclaimer; .10: hedged licensing requirements caught by A3; .11: naming what is commonly involved allowed
+const FUNCTION_VERSION = "reid-chat-v2.11"; // .2: A3, A4 and the Member region-label fix; .3: disclaimer before trailing chips, wider region-label fix; .4: yield questions need the disclaimer, paid plans full depth; .5: paid users told plainly the free-plan rules do not apply; .6: low-sample locations get regional context from the same query; .7: and the combined figure for their neighbours; .8: an empty result for one named location counts as zero records; .9: no financial disclaimer; .10: hedged licensing requirements caught by A3; .11: naming what is commonly involved allowed, relative periods anchored to the data
 const AI_MODEL = "google/gemini-3-flash-preview";
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODES: Mode[] = ["data-analyst", "sales-assistant", "marketing-assistant", "portfolio-analyst"];
@@ -172,7 +179,7 @@ serve(async (req) => {
       else console.error(`[${FUNCTION_VERSION}] classification failed (${cls.status}); using ${fallback}`);
 
       if (classification === "ANALYTICAL") {
-        const gen = await callModel(apiKey, [{ role: "system", content: ANALYTICAL_SQL_PROMPT }, { role: "user", content: userMessage }], false);
+        const gen = await callModel(apiKey, [{ role: "system", content: SQL_PROMPT }, { role: "user", content: userMessage }], false);
         if (!gen.ok) return gatewayError(gen.status) ?? json(502, { error: "ai_gateway_error" });
         const cleaned = cleanSql((await gen.json()).choices?.[0]?.message?.content ?? "");
         if (!cleaned) dataPath = "sql_failed";

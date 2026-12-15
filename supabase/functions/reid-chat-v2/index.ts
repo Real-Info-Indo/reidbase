@@ -41,7 +41,7 @@ import { DONE, readDeltas, reidEvent, textChunk } from "../_shared/reid-v4/sse.t
 import { type ReplyMeta, writeCheckLog } from "../_shared/reid-v4/log.ts";
 import { coverageNote, planSample, sampleBlocks } from "../_shared/reid-v4/sample.ts";
 
-const FUNCTION_VERSION = "reid-chat-v2.7"; // .2: A3, A4 and the Member region-label fix; .3: disclaimer before trailing chips, wider region-label fix; .4: yield questions need the disclaimer, paid plans full depth; .5: paid users told plainly the free-plan rules do not apply; .6: low-sample locations get regional context from the same query; .7: and the combined figure for their neighbours
+const FUNCTION_VERSION = "reid-chat-v2.8"; // .2: A3, A4 and the Member region-label fix; .3: disclaimer before trailing chips, wider region-label fix; .4: yield questions need the disclaimer, paid plans full depth; .5: paid users told plainly the free-plan rules do not apply; .6: low-sample locations get regional context from the same query; .7: and the combined figure for their neighbours; .8: an empty result for one named location counts as zero records
 const AI_MODEL = "google/gemini-3-flash-preview";
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODES: Mode[] = ["data-analyst", "sales-assistant", "marketing-assistant", "portfolio-analyst"];
@@ -177,6 +177,7 @@ serve(async (req) => {
     let dataPath: ReplyMeta["dataPath"] = "rag";
     let rows: Array<Record<string, unknown>> | undefined;
     let sql = "";
+    let emptyResult = false; // the query ran without error but matched nothing
     if (tier !== "free") {
       const classifier = mode === "marketing-assistant" ? MARKETING_CLASSIFIER : CLASSIFIER_PROMPT;
       const fallback = mode === "marketing-assistant" ? "RAG" : "ANALYTICAL";
@@ -193,17 +194,18 @@ serve(async (req) => {
         else {
           sql = cleaned;
           const { data, error } = await supabase.rpc("execute_readonly_query", { query_text: sql });
-          if (error || !Array.isArray(data) || !data.length) { dataPath = "sql_failed"; if (error) console.error("Query error:", error); }
+          if (error || !Array.isArray(data) || !data.length) { dataPath = "sql_failed"; emptyResult = !error && Array.isArray(data); if (error) console.error("Query error:", error); }
           else { dataPath = "sql"; rows = data as Array<Record<string, unknown>>; }
         }
       }
     }
 
     // Low sample for one named location: add the region's figures from the same query (Tom, 15 December 2026).
+    // An empty result for one named location counts as zero records, so it still gets the context.
     let sampleBlock = "";
     let contextRows: Array<Record<string, unknown>> = [];
-    if (dataPath === "sql" && rows) {
-      const plan = planSample(userMessage, rows, sql);
+    if ((dataPath === "sql" && rows) || emptyResult) {
+      const plan = planSample(userMessage, rows ?? [], sql);
       if (plan) {
         const { data, error } = await supabase.rpc("execute_readonly_query", { query_text: plan.regionSql });
         if (!error && Array.isArray(data) && data.length) {
@@ -215,11 +217,12 @@ serve(async (req) => {
             if (!g.error && Array.isArray(g.data) && g.data.length) groupRows = g.data as Array<Record<string, unknown>>;
             else console.error(`[${FUNCTION_VERSION}] neighbour group query failed for ${plan.location}`, g.error);
           }
-          sampleBlock = sampleBlocks(plan, rows, regionRows, groupRows);
+          sampleBlock = sampleBlocks(plan, rows ?? [], regionRows, groupRows);
           console.log(`[${FUNCTION_VERSION}] sample ${plan.band}: ${plan.location} n=${plan.sample}, ${groupRows.length ? `${plan.group!.join("+")} and ` : ""}${plan.region} context added`);
           // Below the drop threshold the location rows are withheld, so the checks trace against the context only.
-          contextRows = plan.band === "drop" ? [...groupRows, ...regionRows] : [...rows, ...groupRows, ...regionRows];
+          contextRows = plan.band === "drop" ? [...groupRows, ...regionRows] : [...(rows ?? []), ...groupRows, ...regionRows];
           if (plan.band === "drop") rows = contextRows;
+          if (emptyResult) dataPath = "sql";
         } else console.error(`[${FUNCTION_VERSION}] regional context query failed for ${plan.location}`, error);
       }
     }

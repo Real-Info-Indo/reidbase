@@ -84,7 +84,8 @@ export const listNames = (names: string[]) => names.length < 2 ? names.join("") 
 export function planSample(userMessage: string, rows: Row[], sql: string): SamplePlan | null {
   const named = namedNeighbourhoods(userMessage).filter((l) => !/^(other|non bali)$/i.test(l.region));
   if (named.length !== 1) return null;
-  const n = smallestSample(rows);
+  // No rows at all: the query matched no records for this location, so the sample is zero.
+  const n = rows.length ? smallestSample(rows) : 0;
   if (n === null) return null;
   const b = band(n);
   if (b === "normal") return null;
@@ -112,6 +113,8 @@ export function sampleBlocks(plan: SamplePlan, locationRows: Row[], regionRows: 
     : `the ${region} figures below, each labelled ${region}`;
   const head = plan.band === "low"
     ? `[SAMPLE CHECK]: the smallest ${location} figure rests on ${sample} records, below ${PROMPT_DATA.checks.minSample.lowConfidence}. Give the ${location} figures, say how many records they rest on and that confidence is lower, then give ${context}, as context.`
+    : sample === 0
+    ? `[SAMPLE CHECK]: REID holds no ${location} records that match this query. Do not give ${location} figures. Say there isn't enough ${location} data for a reliable read, then give ${context}.`
     : `[SAMPLE CHECK]: the smallest ${location} figure rests on ${sample} records, below ${PROMPT_DATA.checks.minSample.drop}. Do not give ${location} figures. Say there isn't enough ${location} data for a reliable read, then give ${context}.`;
   // Below the drop threshold the location rows are withheld, so they cannot be quoted.
   return [

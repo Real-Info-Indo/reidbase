@@ -80,6 +80,14 @@ describe("planSample", () => {
       for (const n of ns) expect(regionOf.get(n), `${loc} > ${n}`).toBe(regionOf.get(loc));
     }
   });
+  it("treats an empty result for one named location as zero records", () => {
+    const plan = planSample("2-bed villa prices in Kuta?", [], salesSql.replace(/Nyanyi/g, "Kuta"))!;
+    expect(plan).toMatchObject({ location: "Kuta", region: "Central Badung", sample: 0, band: "drop", group: ["Kuta", "Legian", "Seminyak"] });
+    const text = sampleBlocks(plan, [], [{ median_price_usd: 245000, n: 120 }], [{ median_price_usd: 260000, n: 80 }]);
+    expect(text).toContain("REID holds no Kuta records that match this query");
+    expect(text).toContain("Kuta, Legian and Seminyak combined");
+    expect(planSample("Prices in Kuta versus Seminyak?", [], salesSql)).toBeNull();
+  });
   it("uses the region alone where a location has no listed neighbours", () => {
     expect(planSample("Prices in Balian?", [{ n: 3 }], salesSql.replace(/Nyanyi/g, "Balian"))!.group).toBeUndefined();
   });

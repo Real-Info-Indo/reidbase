@@ -84,3 +84,8 @@ Locations in the Other region (for example Munduk, Amed, Lovina) get no figures:
 - `config/neighbours.json`: 32 locations under 30 records on any count, from Lovable's counts. Keramas, Saba and Balian have no useful neighbour and use the region. Tom: blend every group, including those where one large neighbour holds most of the records.
 - When a single named location is below 30, `sample.ts` runs the model's query for the location and its neighbours together and the reply gives that figure labelled "A, B and C combined", then the region. Below 10 the location's own figure is still withheld.
 - Not yet tested live. Needs Tom's approval to push and a Lovable redeploy of reid-chat-v2.
+
+## v2.8: empty results (15 December 2026, branch only)
+
+- Live test of v2.7: Kuta 2-bed returned no rows, so the reply took the sql_failed path and quoted written market intelligence without saying the data was missing. An empty result (no error) for one named REID location now counts as zero records: the combined and regional queries run, and the reply goes down the data path.
+- Found in the same test: `reid_response_checks` does not exist on the live database, so check results only reach the function logs. The migration needs applying before the v2 flag goes on.

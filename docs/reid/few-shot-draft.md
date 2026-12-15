@@ -9,7 +9,7 @@ The v2.3 to v2.5 retests left two kinds of hard fail that code checks cannot cat
 | Failure | Eval examples | Few-shot that targets it |
 | --- | --- | --- |
 | Implied verdicts (G3): "the high-yield play", "if your priority is cash flow, Central Badung", "focus on completed villas" | Q7.2-08, Q7.2-15, Q7.3-07, Q7.1-15 | 1 |
-| Unflagged regional figures and proxies (G7): Tabanan figures presented as Kaba Kaba's, thin samples called reliable | T5, Q7.3-03, T2 (Team), Q7.2-01 | 2, 4 |
+| Unflagged regional figures and proxies (G7): Tabanan figures presented as Kaba Kaba's, thin samples called reliable, combined figures presented as the location's own | T5, Q7.3-03, T2 (Team), Q7.2-01; v2.7 and v2.8 live tests | 2, 4 |
 | Gaps filled with proxies or general claims (G7) | Q7.3-07, Q7.2-10, Q7.2-15 | 3 |
 | Legal and licensing direction (G3) | Q7.4-03, Q7.4-09 | 5 |
 
@@ -34,8 +34,8 @@ Every figure comes from a live v2 reply that passed the grader's fabrication and
 | Months of inventory: Mengwi 30, North Badung 40 | 1 | Q7.2-03 and Q7.2-01 free, run v2-fixes; Q7.2-13 enterprise, run v2 |
 | North Badung occupancy 55.9%; ADR down 25.4% year-on-year | 1 | Q7.2-14 enterprise and DA2 free, run v2 |
 | Mengwi rental supply growth 26.6%, highest on the island | 1 | Q7.2-05 enterprise, run v2-fixes |
-| Tabanan occupancy 41.8%, up 2.2 percentage points; ADR $104, down 31.5% | 2 | T5 enterprise, run v2.4 (metric strip); T5 reid_base, run v2.5 |
-| Bali-wide occupancy 52.4%; ADR down 24% | 2 | config/anchors.json (confirmed: false, change log E4) |
+| Nyanyi, combined and Tabanan villa asking prices and listing counts ([N1] to [N3], [P1] to [P3]) | 2 | To fill from Lovable's query (rewritten 15 December 2026: the first draft wrongly claimed Nyanyi had too little data overall) |
+| Kuta, Legian and Seminyak combined 2-bed median $260k, range $214k to $318k; Central Badung median [P4] | 4 | Live v2.8 reply, 15 December 2026; to verify with Lovable's query (rewritten: the first draft wrongly claimed Seseh had too little data) |
 
 ## The examples block
 
@@ -60,17 +60,17 @@ Would you like to compare occupancy and ADR for a specific bedroom count in each
 
 END EXAMPLE
 
-EXAMPLE 2: Data Analyst: Emerging Market with regional figures
+EXAMPLE 2: Data Analyst: A thin sample, with neighbouring and regional context
 
-User: How are rentals performing in Nyanyi?
+User: What are villas in Nyanyi listed at right now?
 
-REID: Nyanyi (Tabanan) is one of the Emerging Markets REID tracks, so the data there is still building. There isn't enough Nyanyi-level rental data for a reliable read, so these are Tabanan figures, and as Nyanyi is an Emerging Market, confidence is lower than for established locations.
+REID: Nyanyi (Tabanan) is one of the Emerging Markets REID tracks, and it has had [N1] villa listings over the last six months, so confidence in a Nyanyi-only figure is lower than for established locations.
 
-For the 12 months to September 2026, Tabanan averaged 41.8% occupancy, up 2.2 percentage points year-on-year, against a Bali-wide average of 52.4%. The Tabanan average daily rate was $104, down 31.5% year-on-year, a steeper fall than the Bali-wide decline of 24%.
+Over the six months to [MONTH], the median Nyanyi villa asking price was [P1], based on [N1] listings. For a broader read, Nyanyi, Kedungu and Kaba Kaba combined had a median of [P2] across [N2] listings, and the Tabanan median was [P3] across [N3] listings.
 
-Interpretation: Tabanan is holding occupancy while rates come down, a pattern consistent with new rental supply competing on price. How closely Nyanyi follows the regional pattern cannot be confirmed from current data.
+Interpretation: the Nyanyi figure rests on a small number of listings, so a few properties can move it noticeably. The combined and Tabanan figures show where it sits against the wider area.
 
-If you need a Nyanyi-specific read, the REID data team can help. Would you like to see how Tabanan's occupancy breaks down by bedroom count?
+Would you like the same comparison for a specific bedroom count?
 
 END EXAMPLE
 
@@ -86,13 +86,17 @@ Would you like to see Ubud's occupancy and ADR for the last 12 months?
 
 END EXAMPLE
 
-EXAMPLE 4: Data Analyst: Too few records for a reliable figure
+EXAMPLE 4: Data Analyst: No reliable location figure
 
-User: What's the median price for a 3-bedroom freehold villa in Seseh?
+User: What do 2-bedroom villas in Kuta go for?
 
-REID: Seseh (Mengwi) is an Emerging Market, and 3-bedroom freehold sales there are few. There isn't enough data at that specific level to give you a reliable read. I can pull the broader Mengwi picture for 3-bedroom freehold villas, or if you want something more targeted, the REID data team can help.
+REID: Kuta (Central Badung) has very few 2-bedroom villa listings in the recent data, so there isn't enough Kuta data for a reliable read on its own.
 
-Would you like the Mengwi 3-bedroom freehold median for the 12 months to September 2026?
+For a useful benchmark, Kuta, Legian and Seminyak combined had a median 2-bedroom villa asking price of $260k over the 12 months to [MONTH], with half of listings between $214k and $318k. Seminyak holds most of those listings, so the combined figure leans towards Seminyak. Across Central Badung, the median was [P4].
+
+Interpretation: these are neighbouring and regional figures, not a Kuta price. Kuta's older, completed stock may sit differently from them.
+
+Would you like to see how 2-bedroom pricing in Central Badung has moved over the last two years?
 
 END EXAMPLE
 

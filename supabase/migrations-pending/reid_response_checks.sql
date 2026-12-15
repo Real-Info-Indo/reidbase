@@ -29,6 +29,7 @@ create index if not exists reid_response_checks_reply_idx   on public.reid_respo
 
 -- Written only by the edge function with the service role. No browser access.
 alter table public.reid_response_checks enable row level security;
+revoke all on public.reid_response_checks from anon, authenticated;
 
 -- Daily rates per check, for monitoring after a release.
 create or replace view public.reid_response_checks_daily
@@ -47,3 +48,5 @@ select
   count(*) filter (where severity = 'high' and outcome not in ('pass','not_applicable')) as high_severity
 from public.reid_response_checks
 group by 1, 2, 3, 4, 5, 6;
+
+revoke all on public.reid_response_checks_daily from anon, authenticated;

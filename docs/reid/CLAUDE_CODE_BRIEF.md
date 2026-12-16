@@ -152,7 +152,7 @@ Adopted 16 December 2026. These shape Phases 2 to 4:
 - **Informed view.** Prompts give a clear, evidence-based view (where a figure sits, what drives it) and never buy, sell, hold or offer instructions. Graded check G11.
 - **Visuals by default.** Any reply with REID figures includes at least one table, chart or metric strip (check C9).
 - **Ranges and percentiles.** The query layer should return P25, median, P75 and counts alongside averages where samples allow, so components can show the spread (check D11). Values come from query rows, never the model.
-- **Projections.** Only labelled low, base and high scenarios computed in code from REID's own history for that metric and geography (check D10). Do the arithmetic in code, not in the model. Confirm with Tom how much history exists per location before building.
+- **Projections: phase 2, do not build yet.** Tom has asked to finish the response architecture first. When it starts: Level 1 only, low, base and high scenarios computed in code at query time from REID's monthly history (from 2022) for that metric and geography (check D10); first confirm metric definitions are consistent across the history. Until then, forward-looking questions get history, trend and a statement that REID does not project yet.
 - **Work trace and source cards.** The edge function writes the trace from its own step log (check D9) and fills source cards from query metadata (dataset, window, filters, record count). Never expose SQL, table or column names (manual 4.3).
 - **Fair value ranges.** Computed in code from comparable sales rows (at least 5; criteria in manual 4.2), P25 to P75 price per sqm applied to build size, never by the model (check D12). Comparable criteria are still to confirm with Tom.
 - **Work trace format.** Follow the fixed step vocabulary in brief Section 4 (Work trace guide).
@@ -174,7 +174,7 @@ The sample replies in manual Sections 5 and 6 carry v3.9 figures, some marked [v
 | Minimum sample count for rendering a component (proposed: none below 10 records, low-confidence marker from 10 to 29) | D6 |
 | Entry button strings in Lovable versus manual Section 6, or switch to entry-prompt IDs | Entry prompt blocks |
 | Key Markets list (classifications marked *) | `locations.json`, location card |
-| History depth per location for scenario projections | D10, K16 |
+| Projections (phase 2): metric definitions consistent across monthly history from 2022 | D10, K16 |
 | Comparable criteria for fair value ranges (lease term and sale windows) | D12 |
 | Occupancy weighting method | D2, trend lines, yield defaults |
 | Confirm the Q3 2026 anchor set in the code is current | `anchors.json` |

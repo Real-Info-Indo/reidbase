@@ -90,7 +90,7 @@ Adopted from the RealAI review and Tom's decisions of 16 December 2026. Matching
 | F6 | Conversational length: about one phone screen; fuller reports offered as a next step, not by default. | 4.9, 4.10 |
 | F7 | Source cards and a system-generated work trace; never table names, column names or queries. | 4.9, 4.10 |
 | F8 | QA tests DA1, DA3 and DA5 updated for the informed view; new test DA6 for projections. | 8.4 |
-| F9 | To confirm: whether REID's history is long and deep enough per location for scenario projections (likely only for Key Markets and regions). | 4.9 |
+| F9 | Projections are phase 2: not enabled at launch. Monthly history across all metrics runs from 2022 (confirmed by Tom, 16 December 2026). Level 1 (historical growth-range scenarios, calculated in code at query time) comes first; model-based levels later, pre-computed monthly and backtested. To check: metric definitions are consistent across the monthly history. | 4.9 |
 | F10 | View calibration by question type: information, evaluative, pricing, decision, forward-looking. | 4.2, 4.10 |
 | F11 | Fair value ranges allowed for specific properties (and list price ranges for agents) with a 5-comparable evidence floor, P25 to P75 price per sqm method, "indicative, not a formal valuation" label, and an offer of a REID valuation. Still no buy, sell, hold or offer instructions. | 4.2, 4.10, 5.2 |
 | F12 | To confirm: the comparable criteria, especially the 5-year leasehold term window and 24-month sale window. | 4.2 |

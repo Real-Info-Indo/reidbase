@@ -1,6 +1,6 @@
-# REID AI Operating Manual: v4.0 Change Log
+# REID AI Operating Manual: Change Log (v4.0 and v4.1)
 
-**From v3.9 to v4.0 · 11 December 2026**
+**v3.9 to v4.0: 11 December 2026 · v4.0 to v4.1: 16 December 2026**
 
 Every change from v3.9 is listed here. Anything not listed is carried over unchanged apart from punctuation (em and en dashes removed throughout, including in scripts the AI outputs).
 
@@ -75,3 +75,19 @@ v4.0 keeps v3.9's sample figures but marks these as [verify] in the text:
 | E5 | Update cadence for RAG documents, location reports and market reports. | 3.5 |
 | E6 | The Key Markets list (classifications marked *). | 3.6 |
 | E7 | Occupancy weighting conflict. Manual 5.1 says weight occupancy by COUNT; the RAG in the live code says occupancy is a simple average of monthly rows and must not be weighted by listing count (ADR is weighted). Decide one method. | 5.1, rule check D2 |
+
+## F. v4.1: response style (16 December 2026)
+
+Adopted from the RealAI review and Tom's decisions of 16 December 2026. Matching changes are in the Response Make-up Brief (Sections 2 to 7).
+
+| # | Change | Sections |
+| --- | --- | --- |
+| F1 | Informed view: REID gives a clear, evidence-based view of the market and of where a property or location sits against it, including where comparables priced and which quartile a figure falls in. Still no buy, sell, hold or price-to-offer instructions; financial disclaimer unchanged. | 2.3, 2.4, 4.2, 4.10, 5.1 |
+| F2 | Analyst voice changed from "insight implied, never stated" to "insight stated plainly and grounded in the data", woven through the answer rather than a closing interpretation. | 2.3, 2.4, 4.10, 5.1 |
+| F3 | Ranges and percentiles: show the spread and where a figure sits in it where the data supports it; values from the data only; median only below the minimum sample count. | 4.9, 4.10 |
+| F4 | Visuals by default: every reply with REID figures carries at least one table, chart or metric strip. | 4.9, 4.10 |
+| F5 | Projections allowed only as labelled low, base and high scenarios built from REID's own history, with window and method shown; never called forecasts. "Not a speculative forecasting engine" and the 8.2 red line reworded to match. | 1.3, 4.9, 4.10, 8.2 |
+| F6 | Conversational length: about one phone screen; fuller reports offered as a next step, not by default. | 4.9, 4.10 |
+| F7 | Source cards and a system-generated work trace; never table names, column names or queries. | 4.9, 4.10 |
+| F8 | QA tests DA1, DA3 and DA5 updated for the informed view; new test DA6 for projections. | 8.4 |
+| F9 | To confirm: whether REID's history is long and deep enough per location for scenario projections (likely only for Key Markets and regions). | 4.9 |

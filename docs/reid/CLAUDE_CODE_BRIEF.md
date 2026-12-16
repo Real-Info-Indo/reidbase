@@ -1,4 +1,4 @@
-# Claude Code Brief: Ingest REID AI Manual v4.0 into reidbase
+# Claude Code Brief: Ingest REID AI Manual v4.1 into reidbase
 
 **For:** Claude Code, working in the `reidbase` repo with Tom
 **Date:** 11 December 2026
@@ -16,11 +16,11 @@ Place these in the repo under `docs/reid/` (Tom will supply them):
 
 | File | What it is | Authority |
 | --- | --- | --- |
-| `manual-v4.0.md` | REID AI Operating Manual v4.0: voice, data rules, tiers, modes, prompts, question bank, QA tests | Wins on all content, data, voice, tier and advice rules |
-| `manual-v4.0-change-log.md` | Every change from v3.9, plus items still to confirm | Tells you what is new and what is unresolved |
-| `response-makeup-brief.md` | How a reply is assembled: anatomy, response shapes, 13 components, chart rule, presentation standards, 37 rule checks, safe release path | Wins on reply structure and components only |
+| `manual-v4.1.md` | REID AI Operating Manual v4.1: voice, data rules, tiers, modes, prompts, question bank, QA tests | Wins on all content, data, voice, tier and advice rules |
+| `manual-change-log.md` | Every change from v3.9, plus items still to confirm | Tells you what is new and what is unresolved |
+| `response-makeup-brief.md` | How a reply is assembled: anatomy, response shapes, 16 components, chart rule, presentation standards, 43 rule checks, safe release path | Wins on reply structure and components only |
 
-Precedence: manual over brief. Where the brief's Section 9 lists manual edits as "needed", most are now done in v4.0; the change log is the current status.
+Precedence: manual over brief. Where the brief's Section 9 lists manual edits as "needed", most are now done in v4.0 and v4.1; the change log is the current status.
 
 ## 3. Ground rules
 
@@ -54,7 +54,7 @@ config/
   plans.json                    plan chip names, copy and actions (brief K13)
   anchors.json                  anchor figures with a window field (manual 4.10, 10)
 rules/
-  response-rules.json           the 37 checks (brief Section 7): id, description, source rule, layer, action
+  response-rules.json           the 43 checks (brief Section 7): id, description, source rule, layer, action
 checks/                         live check implementations, one module per check group (A, C, D, L)
 evals/
   questions.json                manual Section 7 bank plus 8.4 tier and mode tests, with expected behaviour per tier
@@ -106,7 +106,7 @@ Find and report:
 
 ### Phase 2: Single source of truth
 
-1. Create the prompt files from manual v4.0, verbatim. Assemble the final prompt in code in this order: master, mode, self-review, component rules, entry prompt blocks (Data Analyst only), few-shot.
+1. Create the prompt files from manual v4.1, verbatim. Assemble the final prompt in code in this order: master, mode, self-review, component rules, entry prompt blocks (Data Analyst only), few-shot.
 2. Create the config files. `tiers.json` must make the Base Member, Base Team and Base Enterprise depth configurable because the split is still to confirm (Section 8).
 3. Create `rules/response-rules.json` from brief Section 7.
 4. Show Tom a diff between the live prompt text and the new assembled prompt for each mode.
@@ -145,6 +145,17 @@ Find and report:
 - **Disclaimer:** "REID provides market intelligence, not financial advice." on yield estimates, property benchmarks and buy, sell, hold, pricing or timing answers, on every tier. Not on general market replies.
 - **Classification:** region and market labels come only from `config/locations.json` (manual 3.6). A wrong region is the highest-trust failure REID has.
 
+## 6a. Response style (manual v4.1, brief Section 2)
+
+Adopted 16 December 2026. These shape Phases 2 to 4:
+
+- **Informed view.** Prompts give a clear, evidence-based view (where a figure sits, what drives it) and never buy, sell, hold or offer instructions. Graded check G11.
+- **Visuals by default.** Any reply with REID figures includes at least one table, chart or metric strip (check C9).
+- **Ranges and percentiles.** The query layer should return P25, median, P75 and counts alongside averages where samples allow, so components can show the spread (check D11). Values come from query rows, never the model.
+- **Projections.** Only labelled low, base and high scenarios computed in code from REID's own history for that metric and geography (check D10). Do the arithmetic in code, not in the model. Confirm with Tom how much history exists per location before building.
+- **Work trace and source cards.** The edge function writes the trace from its own step log (check D9) and fills source cards from query metadata (dataset, window, filters, record count). Never expose SQL, table or column names (manual 4.3).
+- **Conversational length and speed.** About one phone screen by default (check G12); keep the quick-question path fast.
+
 ## 7. Samples are not ground truth
 
 The sample replies in manual Sections 5 and 6 carry v3.9 figures, some marked [verify] (change log D1 to D8). Do not use them as few-shot examples or as expected values in tests until Tom has confirmed them. Tests should check behaviour (structure, tier handling, units, disclaimer, no fabrication), not specific market figures, unless the figure comes from the data the test itself queries.
@@ -161,5 +172,6 @@ The sample replies in manual Sections 5 and 6 carry v3.9 figures, some marked [v
 | Minimum sample count for rendering a component (proposed: none below 10 records, low-confidence marker from 10 to 29) | D6 |
 | Entry button strings in Lovable versus manual Section 6, or switch to entry-prompt IDs | Entry prompt blocks |
 | Key Markets list (classifications marked *) | `locations.json`, location card |
+| History depth per location for scenario projections | D10, K16 |
 | Occupancy weighting method | D2, trend lines, yield defaults |
 | Confirm the Q3 2026 anchor set in the code is current | `anchors.json` |

@@ -18,7 +18,7 @@ Place these in the repo under `docs/reid/` (Tom will supply them):
 | --- | --- | --- |
 | `manual-v4.1.md` | REID AI Operating Manual v4.1: voice, data rules, tiers, modes, prompts, question bank, QA tests | Wins on all content, data, voice, tier and advice rules |
 | `manual-change-log.md` | Every change from v3.9, plus items still to confirm | Tells you what is new and what is unresolved |
-| `response-makeup-brief.md` | How a reply is assembled: anatomy, response shapes, 16 components, chart rule, presentation standards, 43 rule checks, safe release path | Wins on reply structure and components only |
+| `response-makeup-brief.md` | How a reply is assembled: anatomy, response shapes, 16 components, chart rule, presentation standards, 44 rule checks, safe release path | Wins on reply structure and components only |
 
 Precedence: manual over brief. Where the brief's Section 9 lists manual edits as "needed", most are now done in v4.0 and v4.1; the change log is the current status.
 
@@ -54,7 +54,7 @@ config/
   plans.json                    plan chip names, copy and actions (brief K13)
   anchors.json                  anchor figures with a window field (manual 4.10, 10)
 rules/
-  response-rules.json           the 43 checks (brief Section 7): id, description, source rule, layer, action
+  response-rules.json           the 44 checks (brief Section 7): id, description, source rule, layer, action
 checks/                         live check implementations, one module per check group (A, C, D, L)
 evals/
   questions.json                manual Section 7 bank plus 8.4 tier and mode tests, with expected behaviour per tier
@@ -154,6 +154,8 @@ Adopted 16 December 2026. These shape Phases 2 to 4:
 - **Ranges and percentiles.** The query layer should return P25, median, P75 and counts alongside averages where samples allow, so components can show the spread (check D11). Values come from query rows, never the model.
 - **Projections.** Only labelled low, base and high scenarios computed in code from REID's own history for that metric and geography (check D10). Do the arithmetic in code, not in the model. Confirm with Tom how much history exists per location before building.
 - **Work trace and source cards.** The edge function writes the trace from its own step log (check D9) and fills source cards from query metadata (dataset, window, filters, record count). Never expose SQL, table or column names (manual 4.3).
+- **Fair value ranges.** Computed in code from comparable sales rows (at least 5; criteria in manual 4.2), P25 to P75 price per sqm applied to build size, never by the model (check D12). Comparable criteria are still to confirm with Tom.
+- **Work trace format.** Follow the fixed step vocabulary in brief Section 4 (Work trace guide).
 - **Conversational length and speed.** About one phone screen by default (check G12); keep the quick-question path fast.
 
 ## 7. Samples are not ground truth
@@ -173,5 +175,6 @@ The sample replies in manual Sections 5 and 6 carry v3.9 figures, some marked [v
 | Entry button strings in Lovable versus manual Section 6, or switch to entry-prompt IDs | Entry prompt blocks |
 | Key Markets list (classifications marked *) | `locations.json`, location card |
 | History depth per location for scenario projections | D10, K16 |
+| Comparable criteria for fair value ranges (lease term and sale windows) | D12 |
 | Occupancy weighting method | D2, trend lines, yield defaults |
 | Confirm the Q3 2026 anchor set in the code is current | `anchors.json` |

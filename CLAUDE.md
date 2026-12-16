@@ -8,7 +8,7 @@ For any work on REID Base AI prompts, tier rules, response checks, components or
 
 - `manual-v4.1.md`: content, data, voice, tier and advice rules (wins on rules)
 - `manual-change-log.md`: what changed from v3.9 and what is still to confirm
-- `response-makeup-brief.md`: reply structure, components, charts and the 43 rule checks
+- `response-makeup-brief.md`: reply structure, components, charts and the 44 rule checks
 
 To release a response change, use the `release-response-update` skill.
 

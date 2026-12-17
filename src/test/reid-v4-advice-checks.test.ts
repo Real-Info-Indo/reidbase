@@ -29,7 +29,6 @@ describe("A3: legal and tax directions, named verdicts", () => {
     "Nominee agreements are considered void from the outset.",
     "Rental income is subject to a 10% final tax.",
     "Non-resident owners pay PPh 26 at 20% of gross income.",
-    "On the numbers, the data points to North Badung or Mengwi.",
     "Pererenan is the stronger play for yield.",
     "Position the project at or slightly above this median.",
     "A $500k target is achievable for a villa of this size.",
@@ -41,6 +40,9 @@ describe("A3: legal and tax directions, named verdicts", () => {
   it.each([
     "Occupancy in North Badung averaged 55.9% for the 12 months to September 2026.",
     "The data points to a softening in nightly rates across the south.",
+    // Dropped from the verdict list (Tom, 17 December 2026, manual v4.1 informed view)
+    "On the numbers, the data points to North Badung or Mengwi.",
+    "At $2,100 per sqm the asking price sits within a defensible price band for Pererenan 2-beds.",
     "Bali's regulatory environment has tightened significantly, with short-term rental operations now subject to stricter licensing and compliance requirements.",
     "REID recommends seeking professional legal and property advice for all property-related transactions.",
     "Yield rose 1.2 percentage points to 9.6%.",

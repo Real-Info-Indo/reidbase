@@ -208,7 +208,7 @@ function overBudget(): boolean {
 // ---------- the grader ----------
 
 function manualReference(): string {
-  const manual = fs.readFileSync(path.join(repo, "docs/reid/manual-v4.0.md"), "utf8").split("\n");
+  const manual = fs.readFileSync(path.join(repo, "docs/reid/manual-v4.1.md"), "utf8").split("\n");
   // Sections 2 to 5 (voice, data, master prompt rules, modes): everything the G checks cite.
   const start = manual.findIndex((l) => l.startsWith("# 2. "));
   const end = manual.findIndex((l) => l.startsWith("# 6. "));

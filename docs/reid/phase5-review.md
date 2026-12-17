@@ -122,3 +122,12 @@ Locations in the Other region (for example Munduk, Amed, Lovina) get no figures:
 
 - Misformed components: the HGB reply wrote its follow-up chips as a "reid-visual" line followed by a ```json fence, which would show the user raw JSON (2 of 800 past replies). The checks now repair it to a ```reid-visual fence, in the finished reply and while streaming; a partial "reid-visual" at the start of a line is held until it can be read. Streaming all 774 past replies in 1-character chunks gives the same output as 500-character chunks.
 - A5 label: after the label, an ordinary first word is lowercased ("Meeting" to "meeting") while names and acronyms keep their capitals; "30-year" and "extended" or "renewable" terms are now caught.
+
+## v2.15: prompts from manual v4.1 (Tom, 17 December 2026)
+
+- The prompt extraction now reads `docs/reid/manual-v4.1.md`. Only master, the Data Analyst mode and self-review change; Sales, Marketing and Portfolio are word for word as before. `manual-v4.0.md` stays in the repo for reference.
+- New in the prompt: an informed, evidence-based view matched to the question, with mild judgements ("compelling", "defensive", "stretched") allowed when the evidence is shown; the view woven through the answer; about one phone screen; P25 to P75 ranges where the data has them; a table, chart or metric strip in every reply with REID figures.
+- Retired deviations, now in the v4.1 text itself: DEV-1, DEV-2 and eight DEV-15 disclaimer removals. DEV-8 carried forward with Tom's revision: the ban on steers stays ("the stronger play", "focus on", "position the project at", which area or type to choose, when to act); "the data points to" and "a defensible price" dropped. DEV-9 matches it.
+- Held until built in code: projections (DEV-18, phase 2; forward-looking questions get history, trend and "REID does not project yet") and fair value ranges (DEV-19, until D12 computes them from comparable sales).
+- Live check A3: "the data points to" and "a defensible price" no longer flagged (Tom, 17 December 2026), to match the prompt.
+- The grader now cites manual v4.1. The eval questions are still built from v4.0 (no DA6 yet); rebuild them before the next full eval.

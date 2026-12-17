@@ -34,7 +34,9 @@ const LEGAL_DIRECTIONS: Array<[RegExp, string]> = [
 const TAX_RATE = /(?:\b(?:pph(?:\s*\d+)?|vat|ppn|pbjt|bphtb|withholding|income\s+tax|final\s+tax|land\s+and\s+building\s+tax|pbb)\b[^.?!\n]{0,60}?\d+(?:\.\d+)?\s?%|\d+(?:\.\d+)?\s?%\s*(?:final\s+)?(?:tax|vat|ppn|withholding|pph|pbjt|bphtb)\b)/i;
 
 // Verdict phrases named in DEV-8 and seen in the Phase 5 eval. Kept narrow: each is a verdict in any context.
-const VERDICT_PHRASES = /\b(?:the\s+data\s+points\s+to(?!\s+(?:a|an|the)\s+(?:decline|rise|increase|fall|shift|softening|slowdown|recovery))|the\s+(?:stronger|value|growth|safer|safe|volume|smart)\s+play|a\s+(?:strong|clear)\s+contender\s+for|position\s+(?:the|your)\s+(?:project|property|listing)\s+at|a\s+(?:highly\s+)?defensible\s+(?:price|valuation)|(?:target|price)\s+is\s+achievable|is\s+the\s+better\s+(?:buy|investment|option))\b/i;
+// "The data points to" and "a defensible price" were dropped on 17 December 2026 (Tom, manual v4.1
+// informed view): they describe where the evidence sits, not an instruction to act.
+const VERDICT_PHRASES = /\b(?:the\s+(?:stronger|value|growth|safer|safe|volume|smart)\s+play|a\s+(?:strong|clear)\s+contender\s+for|position\s+(?:the|your)\s+(?:project|property|listing)\s+at|(?:target|price)\s+is\s+achievable|is\s+the\s+better\s+(?:buy|investment|option))\b/i;
 
 /** A3 on one prose sentence: findings if it gives legal or tax direction or a named verdict. */
 export function checkSentenceA3(sentence: string): string[] {

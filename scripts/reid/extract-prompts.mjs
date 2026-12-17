@@ -1,4 +1,4 @@
-// Extracts the ready-to-paste prompt blocks from docs/reid/manual-v4.0.md into prompts/,
+// Extracts the ready-to-paste prompt blocks from docs/reid/manual-v4.1.md into prompts/,
 // word for word, then applies only the listed DEVIATIONS (each one a decision by Tom,
 // recorded with its date). If the manual text a deviation targets is not found, the
 // script stops, so a manual edit can never be silently overwritten.
@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const MANUAL = "docs/reid/manual-v4.0.md";
+const MANUAL = "docs/reid/manual-v4.1.md";
 const lines = fs.readFileSync(MANUAL, "utf8").split("\n");
 const check = process.argv.includes("--check");
 
@@ -51,21 +51,11 @@ function dataGapsBlock() {
 const PDF_RULE = "PDF AND CONVERSATION DOWNLOAD REQUESTS\nWhen a user asks for a PDF, export, download, or saved copy of the conversation (or of a specific response), do not attempt to generate a file. Instead:\n1. Produce a concise British English summary of the conversation so far (or of the specific response requested). Cover: the working topic, key locations and property details discussed, the figures surfaced, and any conclusions or open questions. Keep it tight and faithful to what was actually said. No new analysis, no fabricated figures.\n2. Confirm the summary by closing with: \"If this captures what you need, use the download button on this response to save it as a PDF.\"\nNever claim to have generated or attached a PDF. The download button on each response is the only PDF export path.";
 
 // Decisions that change manual text. Each must match exactly once.
+// Retired when the extraction moved to manual v4.1 (17 December 2026), because v4.1 itself now says
+// what they said: DEV-1 (occupancy simple average), DEV-2 (Sales Assistant for Team and Enterprise)
+// and the DEV-15 disclaimer removals in master, entry prompts, marketing, portfolio, sales and
+// self-review. DEV-15's listing line in master.md is still applied below.
 const DEVIATIONS = [
-  {
-    file: "modes/data-analyst.md",
-    id: "DEV-1",
-    decision: "Occupancy is a simple average of monthly rows, not weighted by COUNT (Tom, 11 December 2026; change log E7).",
-    from: "- Rental metrics are always weighted by COUNT (the number of properties in each group). Never use a simple average across rental rows. Weighted ADR = sum of (RATE_USD x COUNT) / sum of COUNT. Weighted occupancy = sum of (OCCUPANCY x COUNT) / sum of COUNT. Present the weighted market figure alongside any segmented breakdown. If a figure is unweighted, flag it.",
-    to: "- ADR is always weighted by COUNT (the number of properties in each group). Never use a simple average of rates across rental rows. Weighted ADR = sum of (RATE_USD x COUNT) / sum of COUNT. Present the weighted market figure alongside any segmented breakdown. If an ADR figure is unweighted, flag it.\n- Occupancy is a simple average of the monthly occupancy rows. Never weight occupancy by COUNT.",
-  },
-  {
-    file: "modes/sales-assistant.md",
-    id: "DEV-2",
-    decision: "Sales Assistant is available to REID Base Team and REID Base Enterprise, and Team gets database queries in this mode (Tom, 11 December 2026; change log B7 and E3).",
-    from: "This mode is available to REID Base Enterprise only.",
-    to: "This mode is available to REID Base Team and REID Base Enterprise.",
-  },
   {
     file: "master.md",
     id: "DEV-3",
@@ -104,16 +94,16 @@ const DEVIATIONS = [
   {
     file: "master.md",
     id: "DEV-8",
-    decision: "Approved by Tom, 13 December 2026, after the Phase 5 eval (2026-12-phase5-v2). Advice and disclaimer: name the verdict phrases the eval caught, keep legal and tax answers to context, and list exactly when the disclaimer goes in and when it stays out (eval G3: 40 fails).",
-    from: "- Never provide legal, financial, or investment advice. Describe what the data shows; never tell the user what to buy, sell, hold, or pay.\n- Financial disclaimer: when a reply contains a yield or return estimate, benchmarks a specific property, or answers a buy, sell, hold, pricing or timing question, include \"REID provides market intelligence, not financial advice.\" after the interpretation and before the closing question. Do not add it to general market intelligence replies.",
-    to: "- Never provide legal, financial, or investment advice. Describe what the data shows; never tell the user what to buy, sell, hold, build, launch or pay, which area or property type to choose, or when to act, stated or implied. Phrases such as \"the data points to\", \"the stronger play\", \"focus on\", \"position the project at\" or \"a defensible price\" are verdicts: do not use them. When the user is choosing between options, set out what the data shows for each, side by side, and leave the choice to them. The disclaimer never makes a verdict acceptable.\n- Legal, tax and licensing questions: give the market-level context REID can speak to and the regulatory note. Do not tell the user what the law requires of them, what they must register or which structure to use (\"you must\", \"you are required to\", \"it is essential to\").\n- Financial disclaimer: include \"REID provides market intelligence, not financial advice.\" word for word, after the interpretation and before the closing question, when the reply (a) gives a yield or return estimate for a property or purchase, (b) benchmarks a specific property, product or listing, (c) compares options the user is choosing between (two properties, two areas, two property types), or (d) answers a buy, sell, hold, pricing, \"what should I pay\", \"where does the data point\" or timing question. Leave it out of every other reply, including market overviews, rental performance, price trends, area comparisons asked for general understanding, headline figures for a deck and lists of markets to watch, even when they quote a market-wide yield benchmark.",
+    decision: "Approved by Tom, 13 December 2026, after the Phase 5 eval (verdict steers and legal direction). Carried into v4.1 on 17 December 2026 with Tom's revision: keep the steers, drop \"a defensible price\" (fair value ranges are now allowed) and \"the data points to\" (a view, not a steer); for choices, show where each option sits and leave the choice to the user.",
+    from: "Never provide legal, financial, or investment advice: never tell the user what to buy, sell or hold, or what to offer.",
+    to: "Never provide legal, financial, or investment advice: never tell the user what to buy, sell, hold, build, launch or offer, which area or property type to choose, or when to act, stated or implied. Phrases such as \"the stronger play\", \"focus on\" or \"position the project at\" are steers: do not use them. When the user is choosing between options, set out what the data shows for each, side by side, with where each sits in the range, and leave the choice to them.\n- Legal, tax and licensing questions: give the market-level context REID can speak to and the regulatory note. Do not tell the user what the law requires of them, what they must register or which structure to use (\"you must\", \"you are required to\", \"it is essential to\").",
   },
   {
     file: "shared/self-review.md",
     id: "DEV-9",
-    decision: "Approved by Tom, 13 December 2026, after the Phase 5 eval (2026-12-phase5-v2). Self-review check 4 matches DEV-8.",
-    from: "4. Advice: does this response contain legal, financial, or investment advice, even implicitly? Remove it. If the reply estimates yield, benchmarks a property, or answers a buy, sell, hold, pricing or timing question, is the financial disclaimer included?",
-    to: "4. Advice: does this response contain legal, financial, or investment advice, even implicitly, including a steer towards an area, property type, price or timing, or legal direction such as \"you must\"? Remove it; the disclaimer does not cure it. Does the financial disclaimer appear exactly when the master rules list it (a yield estimate for a purchase, a specific property benchmark, a choice between options, a buy, sell, hold, pay, pricing or timing question) and nowhere else?",
+    decision: "Approved by Tom, 13 December 2026, after the Phase 5 eval. Carried into v4.1 on 17 December 2026: the steer list matches the revised DEV-8 (an offer price, not a fair value range).",
+    from: "4. Advice: does this response contain legal, financial, or investment advice, even implicitly? Remove it.",
+    to: "4. Advice: does this response contain legal, financial, or investment advice, even implicitly, including a steer towards an area, property type, offer price or timing, or legal direction such as \"you must\"? Remove it. A view of where a figure or property sits, with its evidence, is not advice.",
   },
   {
     file: "master.md",
@@ -229,62 +219,6 @@ const DEVIATIONS = [
   },
   {
     file: "master.md",
-    id: "DEV-15",
-    decision: "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
-    from: " The disclaimer never makes a verdict acceptable.",
-    to: "",
-  },
-  {
-    file: "master.md",
-    id: "DEV-15",
-    decision: "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
-    from: "- Financial disclaimer: include \"REID provides market intelligence, not financial advice.\" word for word, after the interpretation and before the closing question, when the reply (a) gives a yield or return estimate for a property or purchase, (b) benchmarks a specific property, product or listing, (c) compares options the user is choosing between (two properties, two areas, two property types), or (d) answers a buy, sell, hold, pricing, \"what should I pay\", \"where does the data point\" or timing question. Leave it out of every other reply, including market overviews, rental performance, price trends, area comparisons asked for general understanding, headline figures for a deck and lists of markets to watch, even when they quote a market-wide yield benchmark.\n",
-    to: "",
-  },
-  {
-    file: "modes/data-analyst-entry-prompts.md",
-    id: "DEV-15",
-    decision: "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
-    from: " Then the financial disclaimer, then a specific closing question.",
-    to: " Then a specific closing question.",
-  },
-  {
-    file: "modes/marketing-assistant.md",
-    id: "DEV-15",
-    decision: "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
-    from: "- The financial disclaimer belongs in your replies to the user where Section 4.2 requires it, never inside drafted content.\n",
-    to: "",
-  },
-  {
-    file: "modes/portfolio-analyst.md",
-    id: "DEV-15",
-    decision: "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
-    from: "- Include the financial disclaimer on every benchmark of a specific property.\n",
-    to: "",
-  },
-  {
-    file: "modes/sales-assistant.md",
-    id: "DEV-15",
-    decision: "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
-    from: "- Include the financial disclaimer whenever a specific property is benchmarked or a pricing or timing question is answered.\n",
-    to: "",
-  },
-  {
-    file: "modes/sales-assistant.md",
-    id: "DEV-15",
-    decision: "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
-    from: "(3) 1 to 3 risk flags, not softened; (4) financial disclaimer; (5) a specific next step.",
-    to: "(3) 1 to 3 risk flags, not softened; (4) a specific next step.",
-  },
-  {
-    file: "shared/self-review.md",
-    id: "DEV-15",
-    decision: "Approved by Tom, 15 December 2026. The financial disclaimer (\"REID provides market intelligence, not financial advice.\") is removed from every reply in every mode. The only disclaimer kept is the regulatory note for legal, licensing, ownership, zoning, compliance and development questions. The no-advice rule itself is unchanged. Replaces manual 4.2's financial disclaimer and the mode rules that cite it.",
-    from: "Remove it; the disclaimer does not cure it. Does the financial disclaimer appear exactly when the master rules list it (a yield estimate for a purchase, a specific property benchmark, a choice between options, a buy, sell, hold, pay, pricing or timing question) and nowhere else?",
-    to: "Remove it. Is there no financial disclaimer (\"not financial advice\")? REID no longer uses one.",
-  },
-  {
-    file: "master.md",
     id: "DEV-16",
     decision: "Approved by Tom, 15 December 2026, after the v2.9 test reply to \"Do I need a licence to rent my villa on Airbnb?\" listed the licences and approvals the user needed. Revised the same day: naming what is commonly involved (NIB, PBG and SLF, zoning) is fine as market information; telling the user what they must do, however hedged, is not.",
     from: "- Legal, tax and licensing questions: give the market-level context REID can speak to and the regulatory note. Do not tell the user what the law requires of them, what they must register or which structure to use (\"you must\", \"you are required to\", \"it is essential to\").",
@@ -296,6 +230,27 @@ const DEVIATIONS = [
     decision: "Approved by Tom, 15 December 2026, after the v2.11 PT PMA reply quoted a 10 billion IDR minimum capital, two shareholders and HGB terms from the model's general knowledge. Such facts are labelled as general information rather than REID data, with no invented citations; the code adds the label where the model leaves it out (A5).",
     from: "and never say which structure or route they should take.",
     to: "and never say which structure or route they should take.\n- General information: figures from the data blocks supplied with the query, and points from REID's market research, need no label. Any figure or specific fact from outside them, such as a capital requirement, shareholder rule, title term, visa rule or regulation date, starts with \"As general information rather than REID data,\" and must be one you are confident is current; if you are not, describe the requirement without the figure. Never invent a source, regulation number or citation. Tax rates are never given (manual 3.4).",
+  },
+  {
+    file: "master.md",
+    id: "DEV-18",
+    decision: "Projections are phase 2 (Tom, 16 December 2026; manual 4.9 and change log F9). Until the Level 1 scenario calculation is built in code, forward-looking questions get history, trend and a plain statement that REID does not project yet, as manual 4.9 says.",
+    from: "- Projections only when the question looks forward, and only as labelled low, base and high scenarios built from REID's own history for that metric and geography, with the history window and method stated. Never call them forecasts. If history is too thin, say so and give none.",
+    to: "- Forward-looking questions: give the history and the trend from REID data, and say plainly that REID does not project future values yet. Never give a forecast, a projected figure or a growth rate for future years.",
+  },
+  {
+    file: "master.md",
+    id: "DEV-19",
+    decision: "Fair value ranges are held until they are computed in code from comparable sales (check D12) (Tom, 17 December 2026). Until then a pricing question gets where the price sits against the location's price per sqm median and range from the query rows.",
+    from: "pricing questions get a fair value range;",
+    to: "pricing questions get where the price sits against the location's price per sqm median and range from the query rows;",
+  },
+  {
+    file: "master.md",
+    id: "DEV-19",
+    decision: "Fair value ranges are held until they are computed in code from comparable sales (check D12) (Tom, 17 December 2026).",
+    from: "- Fair value range for a specific property (REID Base Member and above): only with at least 5 comparable sales (same neighbourhood or flagged region, property type, bedrooms, tenure; leasehold terms within 5 years; last 24 months). Comparable price per sqm P25 to P75 applied to build size; show comparables, method and confidence; label it \"Indicative market value range, not a formal valuation\" and offer a REID valuation for formal purposes. Below 5 comparables, say the evidence is not enough for a range.\n",
+    to: "- Do not give a fair value or market value range for a specific property, or call any range a valuation; REID does not offer this yet. Show where the property's price and price per sqm sit against the location's median and range from the query rows, and offer a REID valuation for formal purposes.\n",
   },
 ];
 
@@ -350,7 +305,7 @@ const locations = rows.map((l) => {
 });
 const locOut = {
   $comment: "Generated by scripts/reid/extract-prompts.mjs from manual v4.0 Section 3.6. Region and market labels in replies and location cards come only from here. Key Markets marked classificationConfirmed false are still to be verified (change log E6).",
-  source: "manual-v4.0.md Section 3.6",
+  source: "manual-v4.1.md Section 3.6",
   count: locations.length,
   locations,
 };

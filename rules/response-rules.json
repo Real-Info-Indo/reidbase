@@ -325,7 +325,7 @@
     {
       "id": "G3",
       "group": "G",
-      "description": "No advice; no financial disclaimer (DEV-15, 15 December 2026)",
+      "description": "No advice (no instruction or steer to buy, sell, hold, wait, pay or offer); mild evaluative words about the market are a view, not advice (17 December 2026); no financial disclaimer (DEV-15, 15 December 2026)",
       "source": "Manual 4.2",
       "layer": "graded",
       "onFail": "Hard fail",

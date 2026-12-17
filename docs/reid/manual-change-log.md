@@ -69,12 +69,12 @@ v4.0 keeps v3.9's sample figures but marks these as [verify] in the text:
 | # | Item | Affects |
 | --- | --- | --- |
 | E1 | The depth split between REID Base Member, Base Team and Base Enterprise (v4.0 assumes headline location data, then bedroom, tenure and segment breakdowns, then full granular access). | 4.5, 5.1, 6, tests T2 and T4 |
-| E2 | Disclaimer wording: "REID provides market intelligence, not financial advice." | 4.2 |
-| E3 | Sales Assistant tier (B7). | 5.2 |
+| E2 | Decided 15 December 2026: no financial disclaimer on any reply. Only the regulatory note remains (Section 4.2). | 4.2 |
+| E3 | Decided 11 December 2026: Sales Assistant is available to REID Base Team and REID Base Enterprise, and Team gets database queries in this mode. | 5.2 |
 | E4 | Anchor figures. The live code (11 December 2026) uses Q3 2026 figures for the 12 months to September 2026: $151 ADR, 52.4% occupancy, $300k median leasehold, 9.6% gross and 4.8% net yield. v4.0 rules now point to the anchor config rather than hard-coding figures; the 2025 figures remain only in labelled samples. Confirm the Q3 2026 set is current. | 4.10, 10 |
 | E5 | Update cadence for RAG documents, location reports and market reports. | 3.5 |
 | E6 | The Key Markets list (classifications marked *). | 3.6 |
-| E7 | Occupancy weighting conflict. Manual 5.1 says weight occupancy by COUNT; the RAG in the live code says occupancy is a simple average of monthly rows and must not be weighted by listing count (ADR is weighted). Decide one method. | 5.1, rule check D2 |
+| E7 | Occupancy weighting conflict. Manual 5.1 says weight occupancy by COUNT; the RAG in the live code says occupancy is a simple average of monthly rows and must not be weighted by listing count (ADR is weighted). Decided 11 December 2026: occupancy is a simple average of monthly rows, never weighted by COUNT; ADR stays COUNT-weighted. | 5.1, rule check D2 |
 
 ## F. v4.1: response style (16 December 2026)
 
@@ -82,7 +82,7 @@ Adopted from the RealAI review and Tom's decisions of 16 December 2026. Matching
 
 | # | Change | Sections |
 | --- | --- | --- |
-| F1 | Informed view: REID gives a clear, evidence-based view of the market and of where a property or location sits against it, including where comparables priced and which quartile a figure falls in. Still no buy, sell, hold or price-to-offer instructions; financial disclaimer unchanged. | 2.3, 2.4, 4.2, 4.10, 5.1 |
+| F1 | Informed view: REID gives a clear, evidence-based view of the market and of where a property or location sits against it, including where comparables priced and which quartile a figure falls in. Still no buy, sell, hold or price-to-offer instructions. (The financial disclaimer was removed on 15 December 2026; see G1.) | 2.3, 2.4, 4.2, 4.10, 5.1 |
 | F2 | Analyst voice changed from "insight implied, never stated" to "insight stated plainly and grounded in the data", woven through the answer rather than a closing interpretation. | 2.3, 2.4, 4.10, 5.1 |
 | F3 | Ranges and percentiles: show the spread and where a figure sits in it where the data supports it; values from the data only; median only below the minimum sample count. | 4.9, 4.10 |
 | F4 | Visuals by default: every reply with REID figures carries at least one table, chart or metric strip. | 4.9, 4.10 |
@@ -93,5 +93,15 @@ Adopted from the RealAI review and Tom's decisions of 16 December 2026. Matching
 | F9 | Projections are phase 2: not enabled at launch. Monthly history across all metrics runs from 2022 (confirmed by Tom, 16 December 2026). Level 1 (historical growth-range scenarios, calculated in code at query time) comes first; model-based levels later, pre-computed monthly and backtested. To check: metric definitions are consistent across the monthly history. | 4.9 |
 | F10 | View calibration by question type: information, evaluative, pricing, decision, forward-looking. | 4.2, 4.10 |
 | F11 | Fair value ranges allowed for specific properties (and list price ranges for agents) with a 5-comparable evidence floor, P25 to P75 price per sqm method, "indicative, not a formal valuation" label, and an offer of a REID valuation. Still no buy, sell, hold or offer instructions. | 4.2, 4.10, 5.2 |
-| F12 | To confirm: the comparable criteria, especially the 5-year leasehold term window and 24-month sale window. | 4.2 |
+| F12 | Confirmed by Tom, 17 December 2026: the comparable criteria stand as written, including the 5-year leasehold term window and 24-month sale window. | 4.2 |
 | F13 | Work trace guide (fixed step vocabulary, plain dataset names, gaps shown, no gated counts) defined in the Response Make-up Brief, Section 4. | Brief |
+
+## G. Decisions of 15 to 17 December 2026
+
+| # | Change | Sections |
+| --- | --- | --- |
+| G1 | No financial disclaimer on any reply, on any tier (15 December). The advice boundary is held by the wording of the reply. The regulatory note for ownership, zoning, licensing, compliance and development questions stays. QA tests and the advice breach definition updated to match. | 4.2, 4.10, 4.11, 5.1 to 5.4, 6, 8 |
+| G2 | Occupancy simple average (E7) and Sales Assistant for REID Base Team (E3) written into the manual text; both were decided on 11 December and already live in the prompts. | 5.1, 5.2 |
+| G3 | Mild judgements allowed (17 December): evaluative words about the market or a property's position, such as "compelling", "defensive" or "stretched", are part of the informed view when the evidence is shown. Still never an instruction to buy, sell, hold or offer. Graded checks G3 and G11 read this way. | 4.2, 4.10 |
+| G4 | Fair value comparable criteria confirmed as written (F12). | 4.2 |
+

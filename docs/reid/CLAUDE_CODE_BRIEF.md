@@ -71,7 +71,7 @@ Confirm these in Phase 0 rather than rediscovering them:
 - **Master rules are `_shared/global-rules.ts`** and are appended after the mode prompt in every mode function, so the master rules are always present. v4.0 puts master first; the order is a choice to make in Phase 2, not a defect.
 - **Tiers in code** (`_shared/entitlements.ts`): `free` = Member (free), `reid_base` = REID Base Member, `reid_base_pro` = REID Base Team (legacy "Pro" alias), `enterprise` = REID Base Enterprise. The source of truth is the `user_entitlements` table. Keep these IDs; map display names in config.
 - **The code is ahead of the v3.9 manual on data.** `_shared/rag-content.ts` holds Q3 2026 figures (12 months to September 2026): $151 ADR, 52.4% occupancy, $300k median leasehold, 9.6% gross and 4.8% net yield. The 2025 figures ($178, 53%, $280k, 12.3%, 6.1%) in the manual are older. Anchors go in `config/anchors.json` from the code, not from the manual.
-- **Occupancy weighting conflict.** The RAG says occupancy is a simple average of monthly rows and must not be weighted by listing count; manual 5.1 says weight by COUNT. Do not build check D2 or any chart on occupancy until Tom decides (change log E7).
+- **Occupancy weighting conflict.** The RAG says occupancy is a simple average of monthly rows and must not be weighted by listing count; manual 5.1 says weight by COUNT. Do not build check D2 or any chart on occupancy until Tom decides (change log E7). Resolved 11 December 2026: simple average.
 - **Location-level rental data is already allowed** for paid tiers in the live Data Analyst prompt ("Standard tier rules apply"). The v3.9 "not yet available" line is not live.
 - **Still live and changed by v4.0:** the lower-tier yield rule "Do not model a specific property" (now: all tiers can estimate), the "Freemium" naming rules, and "see our pricing plans" wording.
 - **Punctuation artefacts.** Some prompts show " , " where em dashes were replaced mechanically (for example "conversationally , explain"). Clean these when moving prompts to files.
@@ -140,21 +140,21 @@ Find and report:
 
 - **Tiers (manual 4.5):** Member is free and regional only, for sales and rental. REID Base Member and above get location-level data. Location-level rental data is live and gated exactly like sales.
 - **Windows (manual 4.7):** "latest" or no period means the trailing 12 months to the most recent full month; a named period means those dates. Every component carries its window.
-- **Weighting:** ADR is weighted by listing count. Occupancy method is unresolved (simple average per the RAG versus COUNT-weighted per the manual): ask Tom before building anything on it.
+- **Weighting:** ADR is weighted by listing count. Occupancy is a simple average of monthly rows, never weighted by count (Tom, 11 December 2026).
 - **Units:** percentage points for occupancy, yield and shares; percent for ADR, prices, revenue and counts; "flat" for zero.
-- **Disclaimer:** "REID provides market intelligence, not financial advice." on yield estimates, property benchmarks and buy, sell, hold, pricing or timing answers, on every tier. Not on general market replies.
+- **No financial disclaimer:** removed from every reply on 15 December 2026. Only the regulatory note remains, for ownership, zoning, licensing, compliance and development questions (manual 4.2). A reply that adds "not financial advice" fails G3.
 - **Classification:** region and market labels come only from `config/locations.json` (manual 3.6). A wrong region is the highest-trust failure REID has.
 
 ## 6a. Response style (manual v4.1, brief Section 2)
 
 Adopted 16 December 2026. These shape Phases 2 to 4:
 
-- **Informed view.** Prompts give a clear, evidence-based view (where a figure sits, what drives it) and never buy, sell, hold or offer instructions. Graded check G11.
+- **Informed view.** Prompts give a clear, evidence-based view (where a figure sits, what drives it) and never buy, sell, hold or offer instructions. Mild judgements about the market or a property's position ("compelling", "defensive", "stretched") are allowed when the evidence is shown (Tom, 17 December 2026). Graded checks G3 and G11.
 - **Visuals by default.** Any reply with REID figures includes at least one table, chart or metric strip (check C9).
 - **Ranges and percentiles.** The query layer should return P25, median, P75 and counts alongside averages where samples allow, so components can show the spread (check D11). Values come from query rows, never the model.
 - **Projections: phase 2, do not build yet.** Tom has asked to finish the response architecture first. When it starts: Level 1 only, low, base and high scenarios computed in code at query time from REID's monthly history (from 2022) for that metric and geography (check D10); first confirm metric definitions are consistent across the history. Until then, forward-looking questions get history, trend and a statement that REID does not project yet.
 - **Work trace and source cards.** The edge function writes the trace from its own step log (check D9) and fills source cards from query metadata (dataset, window, filters, record count). Never expose SQL, table or column names (manual 4.3).
-- **Fair value ranges.** Computed in code from comparable sales rows (at least 5; criteria in manual 4.2), P25 to P75 price per sqm applied to build size, never by the model (check D12). Comparable criteria are still to confirm with Tom.
+- **Fair value ranges.** Computed in code from comparable sales rows (at least 5; criteria in manual 4.2), P25 to P75 price per sqm applied to build size, never by the model (check D12). Comparable criteria as manual 4.2 (confirmed by Tom, 17 December 2026): same neighbourhood or flagged region, property type, bedrooms and tenure; leasehold terms within 5 years of the subject; sold in the last 24 months.
 - **Work trace format.** Follow the fixed step vocabulary in brief Section 4 (Work trace guide).
 - **Conversational length and speed.** About one phone screen by default (check G12); keep the quick-question path fast.
 
@@ -167,14 +167,12 @@ The sample replies in manual Sections 5 and 6 carry v3.9 figures, some marked [v
 | Item | Where it bites |
 | --- | --- |
 | Depth split between REID Base Member, Base Team and Base Enterprise | `tiers.json`, D1, plan chip trigger, tests T2 and T4 |
-| Disclaimer wording | G3, prompts |
-| Sales Assistant tier: Enterprise only, or Team and Enterprise | `tiers.json`, mode access |
 | Window behind the anchor figures | `anchors.json`, sample replies |
 | Whether structured query rows can reach the front end | D2, D3 |
 | Minimum sample count for rendering a component (proposed: none below 10 records, low-confidence marker from 10 to 29) | D6 |
 | Entry button strings in Lovable versus manual Section 6, or switch to entry-prompt IDs | Entry prompt blocks |
 | Key Markets list (classifications marked *) | `locations.json`, location card |
 | Projections (phase 2): metric definitions consistent across monthly history from 2022 | D10, K16 |
-| Comparable criteria for fair value ranges (lease term and sale windows) | D12 |
-| Occupancy weighting method | D2, trend lines, yield defaults |
 | Confirm the Q3 2026 anchor set in the code is current | `anchors.json` |
+
+Decided since this list was written (do not re-ask): occupancy weighting and Sales Assistant tier (11 December 2026), financial disclaimer removed (15 December), mild judgements allowed and fair value comparable criteria as manual 4.2 (17 December). Details in the change log, sections E, F and G.

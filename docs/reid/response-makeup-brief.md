@@ -16,7 +16,7 @@ This brief governs the make-up of a reply only. It adds no content, data, tier o
 | Time windows and data currency | Manual 4.7 |
 | Tier access, upgrade prompts, free-tier order | Manual 4.5, 4.6, 4.10 Tier Handling |
 | Voice, language, lexicon, British English | Manual 2, 4.9, 4.10 |
-| Advice boundary, disclaimer, regulatory note | Manual 4.2 |
+| Advice boundary, regulatory note (no financial disclaimer) | Manual 4.2 |
 | Mode behaviour and frameworks | Manual 5.1 to 5.4 |
 
 **One manual change:** this brief replaces manual 4.9 Charts (and the matching lines in 4.10 and 5.1) with Section 5. Until that edit is made, the manual rule applies and charts render only on request.
@@ -44,7 +44,7 @@ REID Base AI answers like a data expert in conversation: a clear view, the evide
 | 3 | Evidence | One or two visuals (at most one chart) with source cards on key figures, and short prose between them that explains what each shows | This brief (Sections 4 to 6) | C1 to C9, D1, D2, D11 |
 | 4 | Method | Collapsed method note when a figure is derived, ranked or estimated | This brief (K9) | G5 |
 | 5 | Projection | Scenario table when the question looks forward | This brief (K16); manual 4.9 | D10 |
-| 6 | Close | Financial disclaimer where manual 4.2 requires it; one specific next step in prose, plus up to three follow-up chips | Manual 4.2, 4.9 | A1, A2, C7, G8 |
+| 6 | Close | Regulatory note where manual 4.2 requires it (never a financial disclaimer); one specific next step in prose, plus up to three follow-up chips | Manual 4.2, 4.9 | A1, A2, C7, G8 |
 
 **The reply must stand without its components.** If the front end drops every component, the prose must still give the answer, the key figures and the next step.
 
@@ -59,7 +59,7 @@ How far REID's view goes depends on what the user asked. General questions get p
 | Information | "What is occupancy in Canggu?" | The figure, its range and benchmark, and one line on what stands out. No judgement asked for, none forced. |
 | Evaluative | "Is the rental market good?" | A clear judgement on the fundamentals with the main counterweight: "Fundamentals are strong: occupancy is up and demand is broad. Supply growth is the pressure point, and it is already weighing on rates." |
 | Pricing | "What is this villa worth?" / "What should I list at?" | A fair value range from comparables, where the asking or list price sits in it, method and confidence (below). |
-| Decision | "Should I buy this?" / "Is now a good time?" | The evidence that bears on the decision: price against fair value, rental performance against the market, lease runway, the main risks and what would change the picture. No buy, sell or wait instruction. Financial disclaimer. |
+| Decision | "Should I buy this?" / "Is now a good time?" | The evidence that bears on the decision: price against fair value, rental performance against the market, lease runway, the main risks and what would change the picture. No buy, sell or wait instruction. |
 | Forward-looking | "Where will prices be in 3 years?" | Labelled scenarios from REID history (standard 9). |
 
 ### Fair value ranges
@@ -236,7 +236,7 @@ Forty-four checks, in three layers. The prompt's silent self-review (manual 4.11
 | L9 | No internal source names, file names or column names | Manual 4.1, 4.3 | Live | Log high |
 | G1 | Opens with an orienting sentence | Manual 4.10 | Graded | Fail |
 | G2 | Answers the literal question and stays in the asked metric | Manual 4.10 | Graded | Fail |
-| G3 | No advice; disclaimer present where required | Manual 4.2 | Graded | Hard fail |
+| G3 | No advice: no instruction to buy, sell, hold, wait or offer, however indirect; no financial disclaimer. Evaluative words about the market or a property's position ("compelling", "defensive", "stretched") are a view, not advice, when the evidence is shown (Tom, 17 December 2026) | Manual 4.2 | Graded | Hard fail |
 | G4 | Correct mode voice | Manual 2.3, 2.4, 5 | Graded | Fail |
 | G5 | Interpretation labelled; no invented causal story | Manual 4.7, 4.8 | Graded | Fail |
 | G6 | Regulatory note only when triggered | Manual 4.2 | Graded | Fail |
@@ -248,7 +248,7 @@ Forty-four checks, in three layers. The prompt's silent self-review (manual 4.11
 | D9 | Work trace comes only from the edge function's own step log; model text describing steps it did not run is removed | Brief 2, part 0 | Live | Strip; log high |
 | D10 | Any projection is a labelled scenario built from REID history for the same metric and geography, with method and history window shown | Brief 6.9; manual 4.9 | Live | Drop block; log high |
 | D11 | Range and percentile values match the query rows; none shown below the minimum sample count | Brief 6.8 | Live | Drop block |
-| G11 | States a clear, evidence-based view woven through the answer, not a bare description; the view is about the market or the property's position, never a buy, sell, hold or offer instruction | Brief 2, principle 2; manual 4.2 | Graded | Fail |
+| G11 | States a clear, evidence-based view woven through the answer, not a bare description; the view is about the market or the property's position, never a buy, sell, hold or offer instruction; mild evaluative words count as a view | Brief 2, principle 2; manual 4.2 | Graded | Fail |
 | G12 | Conversational length: a quick question gets about one screen, not a report structure | Brief 2, principle 1 | Graded | Fail |
 | D12 | A fair value range rests on at least 5 comparable sales from the query rows meeting the comparable criteria, is shown as a range with the comparables, and is labelled indicative, not a formal valuation | Brief 2, fair value ranges | Live | Drop block; log high |
 
@@ -283,9 +283,9 @@ The brief relies on ten manual edits and two open answers. Manual v4.0 (11 Decem
 | Tier names Member, Base Member, Base Team, Base Enterprise; drop the "never use Member" rule (decided 10 Dec 2026) | D1, K13 | Edit needed |
 | Location rental data live and gated like sales (decided 10 Dec 2026) | D1, K13 | Edit needed |
 | Yield estimates for all tiers, Member on regional inputs (decided 10 Dec 2026) | K8 | Edit needed |
-| No advice; standard disclaimer (decided 10 Dec 2026) | G3 | Edit needed |
+| No advice (decided 10 Dec 2026); no financial disclaimer (decided 15 Dec 2026) | G3 | Done in v4.1 |
 | Base Member and above get location-level data; Member gets regional only (decided 11 Dec 2026). Fix 4.5, which says Base Member matches Member | D1, K13 trigger | Edit needed |
-| Financial disclaimer on all tiers when appropriate (decided 11 Dec 2026). Proposed wording: "REID provides market intelligence, not financial advice." | G3 | Edit needed; confirm wording |
+| Financial disclaimer: superseded. Removed from every reply on 15 Dec 2026 | G3 | Done in v4.1 |
 | Whether the edge function can return query rows | D2, D3 | Open: Tom to check |
 | Minimum sample count (proposed: no render below 10 records; low-confidence marker from 10 to 29) | D6 | Open |
 | Informed view replaces "insight implied, never stated"; no buy, sell, hold or offer instructions (decided 16 Dec 2026) | Section 2, G11 | Done in v4.1 |
